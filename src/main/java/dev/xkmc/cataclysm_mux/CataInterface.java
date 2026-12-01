@@ -120,6 +120,28 @@ public interface CataInterface {
 
 	int spawnVoidFangs(LivingEntity user, Vec3 dir);
 
+	int annihilatorSlam(LivingEntity user);
+
+	int immolatorStrike(LivingEntity user, boolean soul);
+
+	int incineratorStrike(LivingEntity user, boolean soul);
+
+	void guardPull(LivingEntity user);
+
+	int bulwarkBurst(LivingEntity user);
+
+	void bulwarkImpactTick(LivingEntity user);
+
+	int shootWitherHowitzer(LivingEntity user, Vec3 dir);
+
+	int tidalTendon(LivingEntity user, LivingEntity target);
+
+	void ignisChargeFx(LivingEntity user, boolean soul, float radius);
+
+	void soulRenderRush(LivingEntity user, int time);
+
+	void bulwarkParticles(LivingEntity user);
+
 	int infernalForge(LivingEntity user, LivingEntity target);
 
 	int ceraunus(Level level, LivingEntity user, LivingEntity target);
