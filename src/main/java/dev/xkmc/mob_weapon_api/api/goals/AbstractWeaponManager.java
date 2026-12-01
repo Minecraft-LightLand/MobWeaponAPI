@@ -149,6 +149,13 @@ public class AbstractWeaponManager<T extends Mob & IWeaponHolder> {
 			// in reach: swap to off only if it is melee-usable and actually better (avoids swap oscillation)
 			return offGoal.isMelee(main) && WeaponUtil.isBetterWeapon(user, off, main);
 		}
+		// 两把都是近战武器：换到伤害更高的那把。
+		// 原先只有「主手为空」才换，于是「漩涡护手 + 炎葬」这种组合永远拿着漩涡护手砍，
+		// 副手炎葬即使冷却好了也回不到主手（goal 只按主手取武器）。
+		// isBetterWeapon 是严格大于，所以换过去之后不会再换回来，不会来回抖。
+		if (mainGoal != null && mainGoal.isMelee(off) && offGoal != null && offGoal.isMelee(main)) {
+			return WeaponUtil.isBetterWeapon(user, off, main);
+		}
 		// 只在主手为空时切回副手的东西。
 		// 不能写成 {@code main.isEmpty() && !off.isEmpty()} 之外还额外放行——主手是远程武器但
 		// 弹药耗尽时，前面已经把武器换到了副手；这里若无条件"看到 off 非空就切回"，
@@ -180,6 +187,10 @@ public class AbstractWeaponManager<T extends Mob & IWeaponHolder> {
 		}
 
 		public boolean isRanged() {
+			// OFFENSIVE 类（isMelee && isRanged）只有在「远程形态真的能用」时才算远程。
+			// 否则这类武器一进冷却，reassessWeaponGoal 仍按远程处理 → 把 melee goal 摘掉，
+			// 而 hold goal 又因冷却 canUse=false 不启动 → 傀儡既不放技能也不近战（表现为一直后退/发呆）。
+			if (status().isMelee()) return status().isRanged() && mayActivate();
 			return status().isRanged();
 		}
 

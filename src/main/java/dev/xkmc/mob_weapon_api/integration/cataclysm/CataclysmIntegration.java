@@ -29,7 +29,7 @@ public class CataclysmIntegration {
 				e -> WeaponStatus.RANGED.of(e.is(ModItems.VOID_ASSULT_SHOULDER_WEAPON.get())),
 				(golem, stack) -> new VoidHowitzerBehavior(), 100
 		);
-		WeaponRegistry.HOLD.register(ModItems.WITHER_ASSULT_SHOULDER_WEAPON.getId(),
+		WeaponRegistry.BOW.register(ModItems.WITHER_ASSULT_SHOULDER_WEAPON.getId(),
 				e -> WeaponStatus.RANGED.of(e.is(ModItems.WITHER_ASSULT_SHOULDER_WEAPON.get())),
 				(golem, stack) -> new WitherMissileBehavior(), 20
 		);
@@ -41,13 +41,37 @@ public class CataclysmIntegration {
 				e -> WeaponStatus.MELEE.of(e.is(ModItems.MEAT_SHREDDER.get())),
 				(golem, stack) -> new MeatShredderBehavior(), 50
 		);
-		WeaponRegistry.INSTANT.register(ModItems.SOUL_RENDER.getId(),
-				e -> WeaponStatus.MELEE.of(e.is(ModItems.SOUL_RENDER.get())),
-				(golem, stack) -> new SoulRenderBehavior(), 50
+		WeaponRegistry.HOLD.register(ModItems.SOUL_RENDER.getId(),
+				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.SOUL_RENDER.get())),
+				(golem, stack) -> new SoulRenderHoldBehavior(), 50
 		);
 		WeaponRegistry.INSTANT.register(ModItems.ANCIENT_SPEAR.getId(),
 				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.ANCIENT_SPEAR.get())),
 				(golem, stack) -> new AncientSpearBehavior(), 10
+		);
+		WeaponRegistry.HOLD.register(ModItems.THE_ANNIHILATOR.getId(),
+				e -> WeaponStatus.MELEE.of(e.is(ModItems.THE_ANNIHILATOR.get())),
+				(golem, stack) -> new AnnihilatorBehavior(), 10
+		);
+		WeaponRegistry.HOLD.register(ModItems.THE_IMMOLATOR.getId(),
+				e -> WeaponStatus.MELEE.of(e.is(ModItems.THE_IMMOLATOR.get())),
+				(golem, stack) -> new ImmolatorBehavior(), 10
+		);
+		WeaponRegistry.HOLD.register(ModItems.THE_INCINERATOR.getId(),
+				e -> WeaponStatus.MELEE.of(e.is(ModItems.THE_INCINERATOR.get())),
+				(golem, stack) -> new IncineratorBehavior(), 10
+		);
+		WeaponRegistry.HOLD.register(ModItems.GAUNTLET_OF_GUARD.getId(),
+				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.GAUNTLET_OF_GUARD.get())),
+				(golem, stack) -> new GuardHoldBehavior(), 10
+		);
+		WeaponRegistry.HOLD.register(ModItems.GAUNTLET_OF_BULWARK.getId(),
+				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.GAUNTLET_OF_BULWARK.get())),
+				(golem, stack) -> new BulwarkBehavior(), 10
+		);
+		WeaponRegistry.INSTANT.register(ModItems.TIDAL_CLAWS.getId(),
+				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.TIDAL_CLAWS.get())),
+				(golem, stack) -> new TidalClawsBehavior(), 10
 		);
 		WeaponRegistry.HOLD.register(ModItems.GAUNTLET_OF_MAELSTROM.getId(),
 				e -> WeaponStatus.OFFENSIVE.of(e.is(ModItems.GAUNTLET_OF_MAELSTROM.get())),

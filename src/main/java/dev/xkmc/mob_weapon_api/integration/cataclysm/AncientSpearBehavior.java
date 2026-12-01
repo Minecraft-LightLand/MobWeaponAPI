@@ -20,6 +20,7 @@ public class AncientSpearBehavior implements IInstantWeaponBehavior {
 		if (!user.bypassAllConsumption()) {
 			stack.hurtAndBreak(1, user.user(), e -> e.broadcastBreakEvent(InteractionHand.MAIN_HAND));
 		}
+		setCD(user.user(), stack, 20);
 		return 20;
 	}
 

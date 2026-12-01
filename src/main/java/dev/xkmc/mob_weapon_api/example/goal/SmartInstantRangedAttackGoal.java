@@ -56,17 +56,55 @@ public class SmartInstantRangedAttackGoal<E extends Mob> extends SmartRangedAtta
 		super.stop();
 	}
 
+	/**
+	 * 与 {@code SmartHoldRangedAttackGoal} 同一处理：注册表允许「近战型」武器登记在 INSTANT 里
+	 * （{@code WeaponStatus.MELEE}，例如灾变虚空锻锤 / 炼狱锻锤 / 远古之矛）。
+	 * 父类 {@code canUse()} 硬要求 {@code isRanged}，会把这类武器永久挡掉 → 只剩近战挥砍。
+	 */
+	@Override
+	public boolean canUse() {
+		LivingEntity target = mob.getTarget();
+		if (target == null || !target.isAlive()) return false;
+		ItemStack stack = mob.getItemInHand(holder.getWeaponHand());
+		Optional<WeaponStatus> status = getWeaponStatus(stack);
+		if (status.isEmpty()) return false;
+		if (status.get().isMelee()) {
+			// 滞空（大跳 / 冲锋途中）绝不抢占：大跳的落地结算在 GolemMeleeGoal.tick() 里，
+			// 被 INSTANT goal 占住 MOVE+LOOK 就永远跑不到，表现为「落地呆一秒再突然结算」。
+			if (!mob.onGround()) return false;
+			// 目标已进入近战射程：把出手权交回近战 goal。
+			// 近战 goal 负责贴身拉扯、挥击，并且是<b>大跳与冲锋的唯一入口</b>
+			// （大跳在 GolemMeleeGoal.doRealAttack 里、冲锋 Goal 也需要近战 goal 存活）。
+			// 不这么做的话，INSTANT 武器只要冷却好了就常驻 META 占住 MOVE+LOOK，
+			// 表现为「一直贴着目标放技能、不会拉扯、也永远不放跳斩/冲锋」。
+			if (melee.canReachTarget(target)) return false;
+			return mayActivate(stack) || isAvailable(stack);
+		}
+		return super.canUse();
+	}
+
+	@Override
+	public boolean canContinueToUse() {
+		LivingEntity target = mob.getTarget();
+		if (target == null || !target.isAlive()) return false;
+		return canUse();
+	}
+
+	/** 近战型 INSTANT 武器不保持距离，否则会在射程边缘来回后退。 */
+	@Override
+	protected boolean keepDistance(ItemStack stack) {
+		// 只有「纯近战型」（MELEE 且非 RANGED，如炼狱锻锤 / 虚空锻锤）才不保持距离；
+		// OFFENSIVE（潮汐利爪等）带远程形态，要像远程武器一样保持距离。
+		if (getWeaponStatus(stack).map(s -> s.isMelee() && !s.isRanged()).orElse(false)) return false;
+		var weapon = WeaponRegistry.INSTANT.get(mob, stack);
+		return weapon.map(IInstantWeaponBehavior::keepDistance).orElse(true);
+	}
 	@Override
 	public double range(ItemStack stack) {
 		var weapon = WeaponRegistry.INSTANT.get(mob, stack);
 		return weapon.map(b -> b.range(holder.toUser(), stack)).orElse(0.0);
 	}
 
-	@Override
-	protected boolean keepDistance(ItemStack stack) {
-		var weapon = WeaponRegistry.INSTANT.get(mob, stack);
-		return weapon.map(IInstantWeaponBehavior::keepDistance).orElse(true);
-	}
 
 	public void tick() {
 		doMelee();
@@ -80,7 +118,9 @@ public class SmartInstantRangedAttackGoal<E extends Mob> extends SmartRangedAtta
 		if (weapon.isEmpty()) return;
 		LivingEntity target = mob.getTarget();
 		var user = holder.toUser();
-		if (seeTime > 0 && target != null &&
+		// 必须检查冷却：以前只判距离，冷却中的武器每 tick 都会再触发一次，
+		// 表现为炼狱锻锤 / 虚空锻锤这类 INSTANT 武器「没有冷却、一直放技能」。
+		if (seeTime > 0 && target != null && weapon.get().isValid(user, stack) &&
 				mob.distanceTo(target) < weapon.get().range(user, stack)) {
 			attackTime = weapon.get().trigger(user, stack, target);
 		}

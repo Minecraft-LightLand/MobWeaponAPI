@@ -51,7 +51,20 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 		ItemStack stack = mob.getItemInHand(holder.getWeaponHand());
 		Optional<WeaponStatus> status = getWeaponStatus(stack);
 		if (status.isEmpty()) return false;
-		if (status.get().isMelee()) return true;
+		// 滞空（大跳 / 冲锋途中）绝不抢占：落地结算在 GolemMeleeGoal.tick() 里，
+		// 被 hold goal 占住 MOVE+LOOK 就跑不到，表现为「落地呆一下再突然结算」。
+		if (!mob.onGround()) return false;
+		// 贴身就该出手的武器（守卫者护手）：进了近战射程就不启动，交给近战 goal。
+		// 只在 canContinueToUse 里拦会变成「启动→立刻停→再启动」的高频抖动。
+		var weapon = get(stack);
+		if (weapon.isPresent() && weapon.get().preferMeleeWhenClose() && melee.canReachTarget(target)) return false;
+		// OFFENSIVE（神怒长槊 / 擎雷巨锤 / 漩涡护手…）进入近战射程后交给近战 goal：
+		// 只有近战 goal 活着才会拉扯、才会放跳斩与冲锋。纯 MELEE（绞肉锯）必须常驻，不能这样让位。
+		if (status.get().isMelee() && status.get().isRanged() && melee.canReachTarget(target)) return false;
+		if (status.get().isMelee())
+			// 近战型 HOLD 也要走「可用性」判定（冷却 / 双持等），否则像歼灭战锤这种需要副手同物品的武器，
+			// 单持时 hold goal 仍会激活，傀儡会一直保持距离却永远蓄不出招（表现为无限后退）。
+			return mayActivate(stack);
 		return super.canUse();
 	}
 
@@ -98,7 +111,10 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 	protected boolean keepDistance(ItemStack stack) {
 		// 近战型 HOLD 武器（WeaponStatus.MELEE，如灾变绞肉锯）不保持距离，否则进不了近战射程、
 		// 永远满足不了 withInRange → 不进入"使用中"→ onUseTick 持续伤害失效。
-		if (getWeaponStatus(stack).map(WeaponStatus::isMelee).orElse(false)) return false;
+		// 只有「纯近战型」（MELEE 且非 RANGED，如绞肉锯）才不保持距离；
+		// OFFENSIVE（神怒长槊 / 漩涡护手 / 断魂战戟等）带远程形态，必须像远程武器一样保持距离，
+		// 否则会一路贴脸，且与 melee goal 的 hasRangeAttack 后退逻辑叠加成「反复拉扯」。
+		if (getWeaponStatus(stack).map(s -> s.isMelee() && !s.isRanged()).orElse(false)) return false;
 		var weapon = get(stack);
 		return weapon.map(IHoldWeaponBehavior::keepDistance).orElse(true);
 	}
@@ -121,9 +137,13 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 		boolean invalidTarget = target == null || !target.isAlive();
 		boolean withInRange = !invalidTarget && mob.distanceTo(target) < weapon.get().range(mob, stack);
 		var user = holder.toUser();
+		boolean preferMelee = weapon.get().preferMeleeWhenClose() && !invalidTarget && melee.canReachTarget(target);
 		if (mob.isUsingItem()) {
 			boolean infiniteUse = weapon.get().infiniteUse(mob, stack);
-			if (seeTime < -60 || infiniteUse && !withInRange) {
+			if (preferMelee) {
+				// 贴身了：交回近战 goal（守卫者护手这类「先拉扯、贴身再揍」的武器）
+				mob.stopUsingItem();
+			} else if (seeTime < -60 || infiniteUse && !withInRange) {
 				mob.stopUsingItem();
 			} else if (seeTime > 0 && !invalidTarget) {
 				int i = mob.getTicksUsingItem();
@@ -134,7 +154,7 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 					weapon.get().tickUsing(user, stack, i);
 				}
 			}
-		} else if (meleeFinished() && --attackTime <= 0 && seeTime >= -60 && withInRange) {
+		} else if (!preferMelee && meleeFinished() && --attackTime <= 0 && seeTime >= -60 && withInRange) {
 			mob.startUsingItem(holder.getWeaponHand());
             weapon.get().startHolding(user.user(), stack, holder.getWeaponHand());
 		}

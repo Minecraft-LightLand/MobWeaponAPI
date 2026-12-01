@@ -25,6 +25,16 @@ public interface IHoldWeaponBehavior extends IWeaponWithCD {
 		return true;
 	}
 
+	/**
+	 * 近战距离内是否暂停「持续使用」、把出手权交回近战 goal。
+	 * <p>
+	 * 守卫者护手这类「先拉扯、贴身再揍」的武器返回 true：远程时持续牵引，目标进入近战射程就停手，
+	 * 由近战 goal 完成挥击。默认 false（一直保持 HOLD 状态）。
+	 */
+	default boolean preferMeleeWhenClose() {
+		return false;
+	}
+
     default void startHolding(LivingEntity user, ItemStack stack, InteractionHand hand){
         user.startUsingItem(hand);
     }
