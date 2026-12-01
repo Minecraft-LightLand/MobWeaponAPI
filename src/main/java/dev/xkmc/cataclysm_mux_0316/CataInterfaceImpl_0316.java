@@ -7,6 +7,8 @@ import com.github.L_Ender.cataclysm.client.particle.RingParticle;
 import com.github.L_Ender.cataclysm.client.particle.Gathering_Water_Particle;
 import com.github.L_Ender.cataclysm.client.particle.Scylla_Swing_Particle;
 import com.github.L_Ender.cataclysm.client.particle.StormParticle;
+import com.github.L_Ender.cataclysm.capabilities.ChargeCapability;
+import com.github.L_Ender.cataclysm.capabilities.RenderRushCapability;
 import com.github.L_Ender.cataclysm.config.CMConfig;
 import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Leviathan.Abyss_Blast_Entity;
 import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Leviathan.Abyss_Blast_Portal_Entity;
@@ -18,6 +20,7 @@ import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.The_Lev
 import com.github.L_Ender.cataclysm.entity.InternalAnimationMonster.IABossMonsters.Scylla.Scylla_Entity;
 import com.github.L_Ender.cataclysm.entity.effect.*;
 import com.github.L_Ender.cataclysm.entity.projectile.*;
+import com.github.L_Ender.cataclysm.init.ModCapabilities;
 import com.github.L_Ender.cataclysm.init.ModEffect;
 import com.github.L_Ender.cataclysm.init.ModEntities;
 import com.github.L_Ender.cataclysm.init.ModParticle;
@@ -643,7 +646,7 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 		Sandstorm_Projectile b = new Sandstorm_Projectile(user, dir.x, dir.y, dir.z, user.level(), 6.0F);
 		b.setState(1);
 		b.setPos(x, user.getEyeY() - 0.5, z);
-		worldIn.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.SANDSTORM.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
+		// 远古之矛本体左键释放时没有音效，傀儡侧同样不加（保持一致，避免多出一个玩家侧不存在的提示音）
 		worldIn.addFreshEntity(b);
 	}
 
@@ -709,7 +712,9 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 
 		player.level().playSound(null, pos.x, pos.y, pos.z, ModSounds.PHANTOM_SPEAR.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 		if (player.level() instanceof ServerLevel sl) {
-			strikeWindmillHalberd(sl, pos, player, 7, 5, 2.0F, 2.0F, 0.2, delay);
+			// 与玩家侧 StrikeWindmillHalberd(level, player, 7, 5, 1.0, 1.0, 0.2, 1) 完全一致，
+			// 原先写成 2.0 / 2.0 会让战戟初始半径和递增都翻倍，近距释放时散得很开。
+			strikeWindmillHalberd(sl, pos, player, 7, 5, 1.0F, 1.0F, 0.2, delay);
 		}
 		return CMConfig.SoulRenderCooldown;
 
@@ -2149,9 +2154,12 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 			float pitch = (float) Math.toRadians(-golem.getXRot());
 			// 两个环以相反方向各倾斜一定角度，形成 X 型交叉
 			float tilt = (float) Math.toRadians(20);
-			float scale = 10.0f * golem.getBbHeight();
-			var a = new RingParticle.RingData(yaw, pitch + tilt, 40, 0.337f, 0.925f, 0.8f, 1.0f, scale, false, RingParticle.EnumRingBehavior.GROW_THEN_SHRINK);
-			var b = new RingParticle.RingData(yaw, pitch - tilt, 40, 0.337f, 0.925f, 0.8f, 1.0f, scale, false, RingParticle.EnumRingBehavior.GROW_THEN_SHRINK);
+			float scale = 18.0f * golem.getBbHeight();
+			// behavior 必须用 2（CONSTANT 索引位）：渲染里 behavior==2 走 quadSize = size*(1-var-2000^-var)，
+			// 环会向内收缩并消失，与咒翼灵骸 / 咒魂灵骸本体一致。
+			// 之前用的是 3，那条分支 quadSize 恒定、只有 alpha 匀速淡出 —— 观感就是「慢慢消失」。
+			var a = new RingParticle.RingData(yaw, pitch + tilt, 40, 0.337f, 0.925f, 0.8f, 1.0f, scale, false, RingParticle.EnumRingBehavior.CONSTANT);
+			var b = new RingParticle.RingData(yaw, pitch - tilt, 40, 0.337f, 0.925f, 0.8f, 1.0f, scale, false, RingParticle.EnumRingBehavior.CONSTANT);
 			sl.sendParticles(a, x, y, z, 1, 0, 0, 0, 0);
 			sl.sendParticles(b, x, y, z, 1, 0, 0, 0, 0);
 		}
@@ -2615,4 +2623,249 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 				center.x + vec * vecX, center.y + 0.2f,
 				center.z + vec * vecZ, 0, 0.0D, 0.0D, 0.0D, 1.0D);
 	}
+
+	// ---- 武器：歼灭战锤 / 献祭者 / 炎葬 / 守卫者护手 / 壁垒护手 ----
+	// 3.16 无 CMCommonConfig 对应字段，冷却取与 3.27 一致的默认值
+
+	public int annihilatorSlam(LivingEntity user) {
+		Level level = user.level();
+		double radius = 6.0D;
+		ScreenShake_Entity.ScreenShake(level, user.position(), 30, 0.1f, 0, 30);
+		level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS,
+				1.5f, 1.0f / (user.getRandom().nextFloat() * 0.4f + 0.8f));
+		for (Entity entity : level.getEntities(user, user.getBoundingBox().inflate(radius, radius, radius))) {
+			if (entity == user) continue;
+			if (entity instanceof LivingEntity le) {
+				le.hurt(level.damageSources().mobAttack(user), (float) user.getAttributeValue(Attributes.ATTACK_DAMAGE) * 2f);
+			}
+		}
+		return 100;
+	}
+
+	public int immolatorStrike(LivingEntity user, boolean soul) {
+		Level level = user.level();
+		double headY = user.getY() + 1.0D;
+		int standingOnY = Mth.floor(user.getY()) - 2;
+		float yaw = (float) Math.toRadians(90 + user.getYRot());
+		boolean ok = spawnFlameStrike(user.getX(), user.getZ(), standingOnY, headY, yaw, 45, 0, 0, level, 2.5f, user, soul);
+		if (ok) {
+			level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.SWORD_STOMP.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+		}
+		return ok ? 250 : 20;
+	}
+
+	public int incineratorStrike(LivingEntity user, boolean soul) {
+		Level level = user.level();
+		double headY = user.getY() + 1.0D;
+		int standingOnY = Mth.floor(user.getY()) - 2;
+		float yaw = (float) Math.toRadians(90 + user.getYRot());
+		boolean ok = false;
+		for (int l = 0; l < 10; l++) {
+			double d2 = 2.25D * (l + 1);
+			int j2 = (int) (1.5F * l);
+			ok |= spawnFlameStrike(user.getX() + Math.cos(yaw) * d2, user.getZ() + Math.sin(yaw) * d2,
+					standingOnY, headY, yaw, 40, j2, j2, level, 1, user, soul);
+		}
+		if (ok) {
+			ScreenShake_Entity.ScreenShake(level, user.position(), 30, 0.15f, 0, 30);
+			level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.SWORD_STOMP.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+		}
+		return ok ? 400 : 20;
+	}
+
+	public void guardPull(LivingEntity user) {
+		Level level = user.level();
+		double radius = 11.0D;
+		for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(radius))) {
+			if (entity == user) continue;
+			if (entity instanceof Player p && p.getAbilities().invulnerable) continue;
+			Vec3 diff = entity.position().subtract(user.position()).normalize().scale(0.1);
+			entity.setDeltaMovement(entity.getDeltaMovement().subtract(diff));
+		}
+	}
+
+	public int bulwarkBurst(LivingEntity user) {
+		Level level = user.level();
+		double radius = 4.5D;
+		level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.FLAME_BURST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+		for (Entity entity : level.getEntities(user, user.getBoundingBox().inflate(radius))) {
+			if (entity == user) continue;
+			if (entity instanceof Player p && p.getAbilities().invulnerable) continue;
+			if (entity instanceof LivingEntity le) {
+				le.addEffect(new MobEffectInstance(ModEffect.EFFECTBLAZING_BRAND.get(), 40));
+				if (le.onGround()) {
+					double d0 = le.getX() - user.getX();
+					double d1 = le.getZ() - user.getZ();
+					double d2 = Math.max(d0 * d0 + d1 * d1, 0.001D);
+					le.push(d0 / d2 * 1.5F, 0.1F, d1 / d2 * 1.5F);
+				}
+			}
+		}
+		bulwarkParticles(user);
+		// 玩家侧冲刺：releaseUsing 按视线 push（f5 = 3.0 * t / 6，蓄满 t=5 → 2.5），落地补 0.6 上抬，
+		// 并设置 ChargeCapability 负责接下来 10 tick 的碰撞伤害与音效。
+		// 傀儡这边不能用 ChargeCapability：它的 tick 里只要 horizontalCollision 为真就立刻 setCharge(false)，
+		// 大型傀儡体型宽、一起步就算碰撞，于是表现为「抽搐一下」。改回纯速度推进。
+		// hurtMarked 必须置位：只改 deltaMovement 不标脏，客户端收不到速度，服务端下一 tick 会回正位置。
+		Vec3 look = user.getLookAngle();
+		Vec3 flat = new Vec3(look.x, 0, look.z).normalize().scale(2.5);
+		user.push(flat.x, 0, flat.z);
+		if (user.onGround()) user.setDeltaMovement(user.getDeltaMovement().add(0, 0.6, 0));
+		user.hasImpulse = true;
+		user.hurtMarked = true;
+		user.getPersistentData().putInt("BulwarkDashStart", user.tickCount);
+		return 80;
+	}
+	
+	/**
+	 * 冲刺撞击结算。玩家侧的命中由 ChargeCapability 每 tick 检测碰撞并播放 ANVIL_LAND，
+	 * 傀儡没有那段 tick，所以在起冲时对前方通道做一次预判：命中就补伤害 + 音效，
+	 * 否则「冲出去了但撞上没声音」。
+	 */
+	/**
+	 * 冲刺撞击结算。玩家侧的命中由 ChargeCapability 每 tick 检测并播放 ANVIL_LAND；
+	 * 傀儡不用那个 capability（大型傀儡一起步就判定碰撞、会被立刻取消），
+	 * 改为「冲刺结束后那几 tick 持续检测」：真正撞到才响，没撞到不响。
+	 * <p>
+	 * 之前的做法是起冲时对前方通道预判一次，命中与否都会在起步瞬间结算，
+	 * 观感上像「没撞到也有音效」。
+	 */
+	public void bulwarkImpactTick(LivingEntity user) {
+		Level level = user.level();
+		if (user.tickCount - user.getPersistentData().getInt("BulwarkDashStart") > 12) return;
+		if (user.getPersistentData().getInt("BulwarkDashStart") == 0) return;
+		AABB aabb = user.getBoundingBox().inflate(0.75);
+		float dmg = 1.2F * 10F;
+		boolean hit = false;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, aabb)) {
+			if (target == user || target.isAlliedTo(user) || user.isAlliedTo(target)) continue;
+			if (target instanceof Player p && p.getAbilities().invulnerable) continue;
+			if (target.hurt(user.damageSources().mobAttack(user), dmg)) hit = true;
+		}
+		if (hit) {
+			user.playSound(SoundEvents.ANVIL_LAND, 1.5F, 0.8F + user.getRandom().nextFloat() * 0.1F);
+			user.getPersistentData().putInt("BulwarkDashStart", 0);
+		}
+	}
+
+	private boolean spawnFlameStrike(double x, double z, double minY, double maxY, float rotation,
+	                                 int duration, int wait, int delay, Level world, float radius,
+	                                 LivingEntity player, boolean soul) {
+		BlockPos pos = BlockPos.containing(x, maxY, z);
+		boolean found = false;
+		double dy = 0.0D;
+		do {
+			BlockPos below = pos.below();
+			BlockState state = world.getBlockState(below);
+			if (state.isFaceSturdy(world, below, Direction.UP)) {
+				if (!world.isEmptyBlock(pos)) {
+					VoxelShape shape = world.getBlockState(pos).getCollisionShape(world, pos);
+					if (!shape.isEmpty()) dy = shape.max(Direction.Axis.Y);
+				}
+				found = true;
+				break;
+			}
+			pos = pos.below();
+		} while (pos.getY() >= minY);
+		if (found) {
+			world.addFreshEntity(new Flame_Strike_Entity(world, x, pos.getY() + dy, z, rotation, duration, wait, delay,
+					radius, 6F, 2F, soul, player));
+			return true;
+		}
+		return false;
+	}
+
+	// ---- 凋灵榴弹 / 潮汐利爪 / 腾炎蓄力特效 ----
+
+	public int shootWitherHowitzer(LivingEntity user, Vec3 dir) {
+		Level level = user.level();
+		Wither_Howitzer_Entity rocket = new Wither_Howitzer_Entity(ModEntities.WITHER_HOWITZER.get(), level, user);
+		rocket.setRadius(3.5F);
+		float f = 1.0F;
+		float f1 = -Mth.sin(user.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(user.getXRot() * ((float) Math.PI / 180F));
+		float f2 = -Mth.sin(user.getXRot() * ((float) Math.PI / 180F));
+		float f3 = Mth.cos(user.getYRot() * ((float) Math.PI / 180F)) * Mth.cos(user.getXRot() * ((float) Math.PI / 180F));
+		Vec3 vec = new Vec3(f1, f2, f3).normalize().scale(f);
+		rocket.setPos(user.getX() + vec.x, user.getEyeY(), user.getZ() + vec.z);
+		rocket.shoot(vec.x, vec.y, vec.z, 1.0F, 1.0F);
+		level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.ROCKET_LAUNCH.get(), SoundSource.PLAYERS, 1.0F, 0.7F);
+		level.addFreshEntity(rocket);
+		return 60;
+	}
+
+	public int tidalTendon(LivingEntity user, LivingEntity target) {
+		Level level = user.level();
+		Tidal_Tentacle_Entity segment = ModEntities.TIDAL_TENTACLE.get().create(level);
+		if (segment == null) return 20;
+		// 触手的「起点」不是实体坐标，而是渲染时按 getFromEntity 算出来的位置；
+		// 实体坐标只影响触手自身的判定盒，所以这里必须贴近手的位置，否则视觉上从裆部钻出来。
+		// 傀儡没有手臂骨骼，用「身体朝向右侧 + 视高 0.8 倍」近似右手；
+		// 不能用 getLookAngle()：傀儡使用物品时会抬手，视线被拉偏，触手会跟着歪。
+		double yaw = Math.toRadians(user.getYRot());
+		double rx = Math.cos(yaw) * user.getBbWidth() * 0.4;
+		double rz = Math.sin(yaw) * user.getBbWidth() * 0.4;
+		segment.moveTo(user.getX() + rx, user.getY() + user.getBbHeight() * 0.75, user.getZ() + rz,
+				user.getYRot(), 0);
+		segment.setCreatorEntityUUID(user.getUUID());
+		segment.setFromEntityID(user.getId());
+		segment.setToEntityID(target.getId());
+		segment.setProgress(0.0F);
+		level.addFreshEntity(segment);
+		// 玩家侧潮汐利爪没有物品冷却，只受攻击冷却限制；这里取一次近战间隔
+		return 20;
+	}
+
+	public void ignisChargeFx(LivingEntity user, boolean soul, float radius) {
+		// 必须用 ServerLevel#sendParticles 广播：Level#addParticle 在 ServerLevel 上是空实现，
+		// 而傀儡的 tickUsing 只在服务端跑 —— 以前这里调 addParticle，等于什么都没发生，
+		// 玩家看到的只有客户端 onUseTick 自己喷的普通火焰。
+		if (!(user.level() instanceof ServerLevel sl)) return;
+		var type = soul ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
+		for (int j = 0; j < 8; j++) {
+			float angle = (float) (Math.random() * 2 * Math.PI);
+			double dist = Math.sqrt(Math.random()) * radius;
+			double x = user.getX() + dist * Mth.cos(angle);
+			double z = user.getZ() + dist * Mth.sin(angle);
+			sl.sendParticles(type, x, user.getY() + 0.3F, z, 1, 0, sl.random.nextGaussian() * 0.04, 0, 0);
+		}
+	}
+
+	/**
+	 * 断魂战戟「突进」形态。玩家侧是 releaseUsing 里按蓄力时长 t 设置 RenderRushCapability：
+	 * 持续 tick 里每 2 tick 生成幻影戟 + 双环特效，并对前方 3 格矩形造成伤害。
+	 * 傀儡侧必须走同一套 capability，否则只有一次位移，既没有战戟也没有冲锋环特效。
+	 *
+	 * @param time 已蓄力 tick 数（玩家侧 clamp 到 60）
+	 */
+	public void soulRenderRush(LivingEntity user, int time) {
+		int t = Mth.clamp(time, 1, 60);
+		float f = 0.1F * t;
+		Vec3 look = user.getLookAngle().normalize();
+		Vec3 vec3 = user.getDeltaMovement().add(look.multiply(f, f * 0.15F, f));
+		user.setDeltaMovement(vec3.add(0, user.onGround() ? 0.2F : 0, 0));
+		RenderRushCapability.IRenderRushCapability cap = ModCapabilities.getCapability(user, ModCapabilities.RENDER_RUSH_CAPABILITY);
+		if (cap != null) {
+			cap.setRush(true);
+			cap.setTimer(t / 2);
+			cap.setdamage((float) user.getAttributeValue(Attributes.ATTACK_DAMAGE));
+		}
+		user.level().playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PHANTOM_SPEAR.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+	}
+
+	/** 壁垒护手爆发时的环形火焰粒子（与玩家侧 onUseTick 的 20 点环形 FLAME 一致）。 */
+	public void bulwarkParticles(LivingEntity user) {
+		// 完全复刻玩家侧 The_Gauntlet_of_Bulwark#onUseTick 的 20 点环形粒子：
+		// 每个方向一个 FLAME，速度 0.2 * (cos yaw, sin yaw)，在身体 y+1 处。
+		if (!(user.level() instanceof ServerLevel sl)) return;
+		for (int i = 0; i < 20; i++) {
+			float yaw = i * ((float) (2 * StrictMath.PI) / 20);
+			float vy = sl.getRandom().nextFloat() * 0.1F - 0.05f;
+			float vx = 0.2F * Mth.cos(yaw);
+			float vz = 0.2F * Mth.sin(yaw);
+			// count=0 时 yDist/zDist 会被当作「速度」直接透传给客户端
+			// （count>0 时它们才是随机散布偏移），所以这里每个方向单独发一次、count 传 0。
+			sl.sendParticles(ParticleTypes.FLAME, user.getX(), user.getY() + 1, user.getZ(), 0, vx, vy, vz, 1.0);
+		}
+	}
+
 }
