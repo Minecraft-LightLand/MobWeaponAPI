@@ -96,6 +96,20 @@ public class AbstractWeaponManager<T extends Mob & IWeaponHolder> {
 		return goal != null && goal.isRanged() && goal.isAvailable();
 	}
 
+	/**
+	 * 该武器是否是<b>纯远程</b>且当前可用：远程形态能用，且武器本身没有近战能力（{@code RANGED}）。
+	 * <p>
+	 * 与 {@link #isRangedModeAvailable} 的区别是会排除 {@code OFFENSIVE} 武器（神怒长槊 / 霆浪锚戟 /
+	 * 擎雷巨锤 / 漩涡护手…）：那些武器既能挥砍又能远程，持有它们时傀儡仍然该贴身肉搏、该放冲锋，
+	 * 所以不能算「纯远程作战」。
+	 * <p>
+	 * 用于判断「是否该禁用冲锋 / 后撤」这类贴身行为：手持射线枪、恐惧之弓这类纯远程武器时才禁用。
+	 */
+	public boolean isPureRangedModeAvailable(ItemStack stack) {
+		var goal = getGoalForWeapon(stack, null);
+		return goal != null && goal.isRanged() && !goal.status().isMelee() && goal.isAvailable();
+	}
+
 	public boolean checkSwitch(@Nullable LivingEntity target, ItemWrapper mainhand, ItemWrapper offhand) {
 		ItemStack main = mainhand.getItem();
 		ItemStack off = offhand.getItem();
