@@ -656,7 +656,7 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 
 		int minY = Mth.floor(user.getY()) - 10;
 		float yrot = (float) Math.toRadians(90.0F + user.getYRot());
-		user.level().playSound(null, pos.x, pos.y, pos.z, ModSounds.VOID_RUNE_RISING.get(), SoundSource.PLAYERS, 1.5F, 1.0F);
+		// 玩家侧 Gauntlet_of_Maelstrom#releaseUsing 没有音效；漩涡实体自己在 handleEntityEvent(4) 播 VOID_RUNE_RISING。
 		if (spawnVortex(pos.x, pos.y, pos.z, minY, yrot, user.level(), user))
 			return CMConfig.GauntletOfMaelstromCooldown;
 
@@ -669,7 +669,7 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 		Level level = user.level();
 		double headY = user.getY() + 1.0;
 		Vec3[] all = new Vec3[]{dir, dir.yRot(0.3F), dir.yRot(-0.3F), dir.yRot(0.6F), dir.yRot(-0.6F), dir.yRot(0.9F), dir.yRot(-0.9F)};
-		level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.VOID_RUNE_RISING.get(), SoundSource.PLAYERS, 1.5F, 1.0F);
+		// 玩家侧 void_forge#useOn 只播 GENERIC_EXPLODE；VOID_RUNE_RISING 由 Void_Rune_Entity 自己播。
 		level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.5F, 1.0F / (user.getRandom().nextFloat() * 0.4F + 0.8F));
 		ScreenShake_Entity.ScreenShake(level, user.position(), 30.0F, 0.1F, 0, 30);
 		for (Vec3 vector3d : all) {
@@ -710,7 +710,8 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 
 	public int spawnHalberd(Vec3 pos, LivingEntity player, int delay) {
 
-		player.level().playSound(null, pos.x, pos.y, pos.z, ModSounds.PHANTOM_SPEAR.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+		// 玩家侧断魂战戟释放时没有音效；战戟实体自己在 handleEntityEvent(4) 里播 PHANTOM_SPEAR，
+		// 这里再手动播一次会变成傀儡独有的双份音效。
 		if (player.level() instanceof ServerLevel sl) {
 			// 与玩家侧 StrikeWindmillHalberd(level, player, 7, 5, 1.0, 1.0, 0.2, 1) 完全一致，
 			// 原先写成 2.0 / 2.0 会让战戟初始半径和递增都翻倍，近距释放时散得很开。
@@ -744,7 +745,8 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 		Phantom_Arrow_Entity hommingArrowEntity;
 		hommingArrowEntity = new Phantom_Arrow_Entity(level, player, target);
 		hommingArrowEntity.setBaseDamage(CMConfig.PlayerPhantomArrowbasedamage);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (player.getRandom().nextFloat() * 0.4F + 0.8F));
+		// 玩家侧咒魂弓 releaseUsing 只播 ARROW_SHOOT，行为层（CursedBowBehavior）已经播过，
+		// 这里再播一次 CROSSBOW_SHOOT 会变成傀儡独有的双份音效。
 		return hommingArrowEntity;
 
 
@@ -757,7 +759,8 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 				(float) CMConfig.CursedSandstormDamage, target);
 		e.setPos(pos.x, user.getEyeY() - 0.5, pos.z);
 		e.setUp(15);
-		user.level().playSound(null, pos.x, pos.y, pos.z, ModSounds.SANDSTORM.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
+		// 玩家侧 Wrath_of_the_desert#releaseUsing 只播 ARROW_SHOOT，沙暴实体本身没有任何音效，
+		// 这里原先额外播的 SANDSTORM 是傀儡独有的，删掉以保持一致。
 		return e;
 
 	}
@@ -902,7 +905,8 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 		ThrownCoral_Spear_Entity throwntrident = new ThrownCoral_Spear_Entity(level, user, stack);
 		throwntrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
 		throwntrident.setPos(user.getEyePosition().add(user.getForward()));
-		level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.DEEPLING_SWING.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+		// 玩家侧 Coral_Spear#releaseUsing 播的是 TRIDENT_THROW（DEEPLING_SWING 是别的武器）。
+		level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 1.0F, 1.0F);
 		return throwntrident;
 	}
 
@@ -2649,7 +2653,8 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 		float yaw = (float) Math.toRadians(90 + user.getYRot());
 		boolean ok = spawnFlameStrike(user.getX(), user.getZ(), standingOnY, headY, yaw, 45, 0, 0, level, 2.5f, user, soul);
 		if (ok) {
-			level.playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.SWORD_STOMP.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+			// 玩家侧 The_Immolator#releaseUsing 播的是 GENERIC_EXPLODE，SWORD_STOMP 是炎葬（Incinerator）的。
+			level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.5f, 1.0F / (user.getRandom().nextFloat() * 0.4F + 0.8F));
 		}
 		return ok ? 250 : 20;
 	}
@@ -2849,7 +2854,6 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 			cap.setTimer(t / 2);
 			cap.setdamage((float) user.getAttributeValue(Attributes.ATTACK_DAMAGE));
 		}
-		user.level().playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.PHANTOM_SPEAR.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	/** 壁垒护手爆发时的环形火焰粒子（与玩家侧 onUseTick 的 20 点环形 FLAME 一致）。 */
