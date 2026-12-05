@@ -28,6 +28,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Tidal_Tentacle_Entity.class)
 public class TidalTentacleOrphanMixin {
 
+	/**
+	 * {@code updateLastTendon} 里有一句
+	 * {@code level().getPlayerByUUID(getCreatorEntityUUID())}，而
+	 * {@code EntityGetter#getPlayerByUUID} 直接调 {@code uuid.equals(...)}：
+	 * UUID 为 null 时抛 NPE，把整个服务器 tick 崩掉。
+	 * <p>
+	 * 施放者被移除后 {@code getCreatorEntity()} 返回 null、UUID 也可能为空，
+	 * 收回流程正好会走到这里，所以在这里先兜一层：UUID 为空就别查了，直接收回。
+	 */
+	@Inject(method = "updateLastTendon", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+	private void cataclysm_mux$guardNullUuid(Tidal_Tentacle_Entity segment, CallbackInfo ci) {
+		Tidal_Tentacle_Entity self = (Tidal_Tentacle_Entity) (Object) this;
+		if (self.level().isClientSide) return;
+		if (self.getCreatorEntityUUID() != null) return;
+		self.kill();
+		ci.cancel();
+	}
+
 	@Inject(method = "tick", at = @At("HEAD"), require = 0)
 	private void cataclysm_mux$retractWhenOrphaned(CallbackInfo ci) {
 		Tidal_Tentacle_Entity self = (Tidal_Tentacle_Entity) (Object) this;
