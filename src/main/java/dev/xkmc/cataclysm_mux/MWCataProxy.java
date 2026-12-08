@@ -51,8 +51,12 @@ public class MWCataProxy {
 	}
 
 	public static int shootMissile(LivingEntity player, Vec3 dir) {
+		return shootMissile(player, dir, player.position().add(0, player.getEyeHeight(), 0));
+	}
+
+	public static int shootMissile(LivingEntity player, Vec3 dir, Vec3 pos) {
 		try {
-			return CataInterface.get().shootMissile(player, dir);
+			return CataInterface.get().shootMissile(player, dir, pos);
 		} catch (Throwable e) {
 			LOGGER.throwing(e);
 		}

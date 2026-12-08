@@ -112,7 +112,21 @@ public interface CataInterface {
 	@Nullable
 	ProjectileData shootVoid(LivingEntity player);
 
-	int shootMissile(LivingEntity player, Vec3 dir);
+	/**
+	 * 发射一枚凋灵飞弹，从 {@code player} 身上发射。
+	 * <p>保留旧签名以兼容已发布的实现；内部委托到带位置的重载。
+	 */
+	default int shootMissile(LivingEntity player, Vec3 dir) {
+		return shootMissile(player, dir, player.position().add(0, player.getEyeHeight(), 0));
+	}
+
+	/**
+	 * 发射一枚凋灵飞弹，从 {@code pos} 发射。
+	 * <p>
+	 * 傀儡的飞弹要从三个头（右臂、左臂、头部）分别射出，需要逐发指定位置；
+	 * 原版先驱者的三个头也是各从自己的位置发射。
+	 */
+	int shootMissile(LivingEntity player, Vec3 dir, Vec3 pos);
 
 	void launchTornado(LivingEntity user, Vec3 dir);
 
@@ -216,7 +230,22 @@ public interface CataInterface {
 
 	// 先驱者 - 技能
 
-	void shootHowitzer(LivingEntity user, Vec3 dir);
+	/**
+	 * 抛出一枚凋灵榴弹，从 {@code user} 身上发射。
+	 * <p>
+	 * 保留旧签名以兼容已发布的实现；内部委托到带位置的重载。
+	 */
+	default void shootHowitzer(LivingEntity user, Vec3 dir) {
+		shootHowitzer(user, dir, user.position().add(0, user.getEyeHeight(), 0));
+	}
+
+	/**
+	 * 抛出一枚凋灵榴弹，从 {@code pos} 发射。
+	 * <p>
+	 * 傀儡的发射架在两侧手臂上，需要逐发指定位置；原版先驱者也是从左右两个
+	 * 发射口分别射出，而不是从身体中心。
+	 */
+	void shootHowitzer(LivingEntity user, Vec3 dir, Vec3 pos);
 
 	// 破块 - 通用（先驱者/魔训兽/远古遗魂冲锋破块）
 
@@ -509,7 +538,23 @@ public interface CataInterface {
 	// 先驱者
 	void spawnAccretion(LivingEntity user, Vec3 dir);
 
-	void spawnWitherSmoke(LivingEntity user);
+	/**
+	 * 在 {@code user} 脚下生成一片凋灵烟雾。
+	 * <p>
+	 * 保留旧签名以兼容已发布的实现；内部委托到带 owner 的重载。
+	 */
+	default void spawnWitherSmoke(LivingEntity user) {
+		spawnWitherSmoke(user, user);
+	}
+
+	/**
+	 * 生成凋灵烟雾，并把 {@code owner} 记为其归属。
+	 * <p>
+	 * 烟雾实体内部按 owner 判断敌友：没有 owner 时走 {@code damageSources().wither()}
+	 * 的无差别分支，会连友军一起打；有 owner 才走 {@code isAlliedTo} 判定。
+	 * 傀儡属于玩家阵营，必须传 owner 才不会误伤。
+	 */
+	void spawnWitherSmoke(LivingEntity user, LivingEntity owner);
 
 	// 通用演出
 	void screenShake(LivingEntity user, float radius);

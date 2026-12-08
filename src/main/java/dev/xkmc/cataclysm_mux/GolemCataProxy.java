@@ -346,8 +346,12 @@ public class GolemCataProxy {
 	}
 
 	public static void shootHowitzer(LivingEntity user, Vec3 dir) {
+		shootHowitzer(user, dir, user.position().add(0, user.getEyeHeight(), 0));
+	}
+
+	public static void shootHowitzer(LivingEntity user, Vec3 dir, Vec3 pos) {
 		try {
-			CataInterface.get().shootHowitzer(user, dir);
+			CataInterface.get().shootHowitzer(user, dir, pos);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -1006,8 +1010,12 @@ public class GolemCataProxy {
 	}
 
 	public static void spawnWitherSmoke(LivingEntity user) {
+		spawnWitherSmoke(user, user);
+	}
+
+	public static void spawnWitherSmoke(LivingEntity user, LivingEntity owner) {
 		try {
-			CataInterface.get().spawnWitherSmoke(user);
+			CataInterface.get().spawnWitherSmoke(user, owner);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
