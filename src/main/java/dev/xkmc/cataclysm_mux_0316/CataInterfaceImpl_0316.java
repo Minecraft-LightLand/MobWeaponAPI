@@ -791,14 +791,15 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 	}
 
 	public int shootMissile(LivingEntity player, Vec3 dir) {
+		return shootMissile(player, dir, player.position().add(0, player.getEyeHeight(), 0));
+	}
+
+	public int shootMissile(LivingEntity player, Vec3 dir, Vec3 pos) {
 
 		Level level = player.level();
-		Vec3 offset = dir.multiply(1, 0, 1).normalize();
-		double x = player.getX() + offset.x;
-		double z = player.getZ() + offset.y;
 		Wither_Missile_Entity rocket = new Wither_Missile_Entity(ModEntities.WITHER_MISSILE.get(),
-				player, x, player.getEyeY(), z, dir.x, dir.y, dir.z, (float) CMConfig.WASWMissileDamage, level);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.ROCKET_LAUNCH.get(), SoundSource.PLAYERS, 1.0F, 0.7F);
+				player, pos.x, pos.y, pos.z, dir.x, dir.y, dir.z, (float) CMConfig.WASWMissileDamage, level);
+		level.playSound(null, pos.x, pos.y, pos.z, ModSounds.ROCKET_LAUNCH.get(), SoundSource.PLAYERS, 1.0F, 0.7F);
 		level.addFreshEntity(rocket);
 		return CMConfig.WASWMissileCooldown;
 
@@ -1106,12 +1107,16 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 // 攻击 - 先驱者
 
 	public void shootHowitzer(LivingEntity user, Vec3 dir) {
+		shootHowitzer(user, dir, user.position().add(0, user.getEyeHeight(), 0));
+	}
+
+	public void shootHowitzer(LivingEntity user, Vec3 dir, Vec3 pos) {
 
 		Wither_Howitzer_Entity howitzer = new Wither_Howitzer_Entity(ModEntities.WITHER_HOWITZER.get(), user.level(), user);
-		howitzer.setPos(user.getX(), user.getEyeY(), user.getZ());
+		howitzer.setPos(pos.x, pos.y, pos.z);
 		howitzer.setRadius(3.0f);
 		howitzer.shoot(dir.x, dir.y, dir.z, 0.6F, 60.0F);
-		user.level().playSound(null, user.getX(), user.getY(), user.getZ(), ModSounds.ROCKET_LAUNCH.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+		user.level().playSound(null, pos.x, pos.y, pos.z, ModSounds.ROCKET_LAUNCH.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
 		user.level().addFreshEntity(howitzer);
 
 	}
@@ -2137,9 +2142,16 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 	}
 
 	public void spawnWitherSmoke(LivingEntity user) {
+		spawnWitherSmoke(user, user);
+	}
+
+	public void spawnWitherSmoke(LivingEntity user, LivingEntity owner) {
 		if (user.level().isClientSide()) return;
-		user.level().addFreshEntity(new Wither_Smoke_Effect_Entity(user.level(),
-				user.getX(), user.getY() + 0.5D, user.getZ()));
+		Wither_Smoke_Effect_Entity smoke = new Wither_Smoke_Effect_Entity(user.level(),
+				user.getX(), user.getY() + 0.5D, user.getZ());
+		// 记录归属：烟雾内部据此判断敌友。没有 owner 会走无差别 wither 伤害，误伤友军。
+		smoke.setOwner(owner);
+		user.level().addFreshEntity(smoke);
 	}
 
 	public void screenShake(LivingEntity user, float radius) {
