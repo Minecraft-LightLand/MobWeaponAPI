@@ -11,6 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -35,7 +37,6 @@ import java.util.UUID;
 public final class SpiritOwnerProxy {
 
 	private static final Map<UUID, Player> CACHE = new HashMap<>();
-	private static final Map<UUID, Entity> CLIENT_OWNER = new HashMap<>();
 	private static final String PROXY_NAME = "golem_spirit";
 
 	private SpiritOwnerProxy() {
@@ -48,7 +49,7 @@ public final class SpiritOwnerProxy {
 		Level level = self.level();
 		Player real = level.getPlayerByUUID(uuid);
 		if (real != null) return real;
-		if (level.isClientSide) return resolveClient(self, uuid);
+		if (level.isClientSide) return DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> SpiritClient.resolveClient(self, uuid));
 		LivingEntity owner = findServerOwner(level, uuid);
 		if (owner == null) {
 			CACHE.remove(uuid);
@@ -98,7 +99,7 @@ public final class SpiritOwnerProxy {
 	 * 不能把 old 直接设成新位置——那样插值结果恒等于新位置，等于关掉插值，
 	 * 傀儡一瞬移朝向就一帧内跳几十度，表现为龙灵抽搐。
 	 */
-	private static void snapTo(Player proxy, double x, double y, double z) {
+	static void snapTo(Player proxy, double x, double y, double z) {
 		proxy.setPos(x, y, z);
 		// old 直接对齐到新位置：代理每帧被重新定位，保留"上一帧"没有意义——
 		// 创建时的初始位置会一直卡在 old 里，渲染器每帧在"初始位置"和"当前位置"
@@ -117,47 +118,8 @@ public final class SpiritOwnerProxy {
 		return null;
 	}
 
-	private static Player resolveClient(DinosaurSpiritEntity self, UUID uuid) {
-		Level level = self.level();
-		Player proxy = getOrCreate(level, uuid, self.blockPosition());
-		// 客户端拿不到 owner 时不能把代理摆在龙灵自己的位置上：
-		// DinosaurSpiritRenderer 会用 (playerPos - dinoPos) 算朝向来实现"潮汐锁定"，
-		// 两者重合会让 atan2 恒为 0，龙灵就只会平移不会转。这里按 UUID 反查真实 owner。
-		// 缓存找到的 owner：entitiesForRendering() 不保证每次都返回同一个集合，
-		// 一旦某帧找不到就回退到龙灵自身坐标，朝向会瞬间跳一次，表现为抽搐。
-		Entity owner = CLIENT_OWNER.get(uuid);
-		if (owner == null || owner.isRemoved() || owner.level() != level) {
-			owner = null;
-			if (level instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel) {
-				for (Entity entity : clientLevel.entitiesForRendering()) {
-					if (entity.getUUID().equals(uuid)) {
-						owner = entity;
-						break;
-					}
-				}
-			}
-			if (owner != null) {
-				CLIENT_OWNER.put(uuid, owner);
-			}
 
-		}
-		if (owner != null) {
-			proxy.tickCount = owner.tickCount;
-			snapTo(proxy, owner.getX(), owner.getY(), owner.getZ());
-
-		}
-		// 找不到 owner 时保持代理上一次的位置，但必须把 old 对齐到当前位置：
-		// 否则 xOld 和 getX() 停在两个不同的值上，渲染器每帧在两者之间插值，
-		// 代理坐标会来回摆，龙灵朝向跟着抖。
-		snapTo(proxy, proxy.getX(), proxy.getY(), proxy.getZ());
-		if (!proxy.getMainHandItem().is(ACItemRegistry.EXTINCTION_SPEAR.get())) {
-			proxy.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ACItemRegistry.EXTINCTION_SPEAR.get()));
-		}
-		if (!proxy.isUsingItem()) proxy.startUsingItem(InteractionHand.MAIN_HAND);
-		return proxy;
-	}
-
-	private static Player getOrCreate(Level level, UUID uuid, BlockPos pos) {
+	static Player getOrCreate(Level level, UUID uuid, BlockPos pos) {
 		Player proxy = CACHE.get(uuid);
 		if (proxy == null || proxy.level() != level) {
 			// Player 是抽象类（isSpectator / isCreative），必须匿名实现；代理永不加入世界。
