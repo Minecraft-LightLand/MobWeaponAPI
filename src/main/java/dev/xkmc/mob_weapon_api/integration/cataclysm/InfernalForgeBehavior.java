@@ -20,4 +20,13 @@ public class InfernalForgeBehavior implements IInstantWeaponBehavior {
 		return 10;
 	}
 
+
+	/**
+	 * 纯技能型武器：近战不会挥砍。返回 {@code false} 让 INSTANT goal 在近战距离内
+	 * 也继续出招，而不是让位给一个根本用不了这把武器的近战 goal。
+	 */
+	@Override
+	public boolean canMelee() {
+		return false;
+	}
 }

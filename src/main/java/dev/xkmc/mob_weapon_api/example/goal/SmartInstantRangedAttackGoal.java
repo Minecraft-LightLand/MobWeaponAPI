@@ -77,7 +77,12 @@ public class SmartInstantRangedAttackGoal<E extends Mob> extends SmartRangedAtta
 			// （大跳在 GolemMeleeGoal.doRealAttack 里、冲锋 Goal 也需要近战 goal 存活）。
 			// 不这么做的话，INSTANT 武器只要冷却好了就常驻 META 占住 MOVE+LOOK，
 			// 表现为「一直贴着目标放技能、不会拉扯、也永远不放跳斩/冲锋」。
-			if (melee.canReachTarget(target)) return false;
+			// <p>
+			// 前提同样是近战真能接手：炼狱锻锤 / 虚空锻锤这类武器 {@code canMelee()=false}，
+			// 近战 goal 拿着它们并不出招；无条件让位会让它们「一旦接敌就再也不放技能」，
+			// 只有目标走远到近战距离外才恢复。
+			var weapon = WeaponRegistry.INSTANT.get(mob, stack);
+			if (melee.canReachTarget(target) && weapon.isPresent() && weapon.get().canMelee()) return false;
 			return mayActivate(stack) || isAvailable(stack);
 		}
 		return super.canUse();

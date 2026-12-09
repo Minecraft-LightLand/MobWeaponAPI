@@ -60,7 +60,13 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 		if (weapon.isPresent() && weapon.get().preferMeleeWhenClose() && melee.canReachTarget(target)) return false;
 		// OFFENSIVE（神怒长槊 / 擎雷巨锤 / 漩涡护手…）进入近战射程后交给近战 goal：
 		// 只有近战 goal 活着才会拉扯、才会放跳斩与冲锋。纯 MELEE（绞肉锯）必须常驻，不能这样让位。
-		if (status.get().isMelee() && status.get().isRanged() && melee.canReachTarget(target)) return false;
+		// <p>
+		// 但「让位」的前提是近战真的能接手。壁垒护手 / 断魂战戟这类武器 {@code canMelee()=false}，
+		// 近战 goal 拿着它们只会挥空、并不出招；若无条件让位，它们一进近战距离就永久哑火
+		// （壁垒护手表现为原地抽搐，断魂战戟表现为只放远程突进、不放近身幻影戟）。
+		// 所以这里加一条：近战出不了招就不让位。
+		if (status.get().isMelee() && status.get().isRanged() && weapon.isPresent()
+				&& weapon.get().canMelee() && melee.canReachTarget(target)) return false;
 		if (status.get().isMelee())
 			// 近战型 HOLD 也要走「可用性」判定（冷却 / 双持等），否则像歼灭战锤这种需要副手同物品的武器，
 			// 单持时 hold goal 仍会激活，傀儡会一直保持距离却永远蓄不出招（表现为无限后退）。
