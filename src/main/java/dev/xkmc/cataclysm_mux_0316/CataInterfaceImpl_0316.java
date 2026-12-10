@@ -62,6 +62,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 public class CataInterfaceImpl_0316 implements CataInterface {
 
@@ -2623,21 +2624,21 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 			double extraX = 0.5 * Mth.sin((float) (Math.PI + angle));
 			double extraY = 0.1F;
 			double extraZ = 0.5 * Mth.cos(angle);
-			int hitX = Mth.floor(center.x + vec * vecX + extraX);
+			int hitX = Mth.floor(center.x + extraX);
 			int hitY = Mth.floor(center.y);
-			int hitZ = Mth.floor(center.z + vec * vecZ + extraZ);
+			int hitZ = Mth.floor(center.z + extraZ);
 			BlockState block = level.getBlockState(new BlockPos(hitX, hitY, hitZ).below());
 			if (block.getRenderShape() != RenderShape.INVISIBLE) {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block),
-						center.x + vec * vecX + extraX,
+						center.x + extraX,
 						center.y + extraY,
-						center.z + vec * vecZ + extraZ,
+						center.z + extraZ,
 						0, dx, dy, dz, 1.0D);
 			}
 		}
 		level.sendParticles(new RingParticle.RingData(0f, (float) Math.PI / 2f, 20, 1f, 1f, 1f, 1f, 25f, false, RingParticle.EnumRingBehavior.GROW_THEN_SHRINK),
-				center.x + vec * vecX, center.y + 0.2f,
-				center.z + vec * vecZ, 0, 0.0D, 0.0D, 0.0D, 1.0D);
+				center.x, center.y,
+				center.z, 0, 0.0D, 0.0D, 0.0D, 1.0D);
 	}
 
 	// ---- 武器：歼灭战锤 / 献祭者 / 炎葬 / 守卫者护手 / 壁垒护手 ----

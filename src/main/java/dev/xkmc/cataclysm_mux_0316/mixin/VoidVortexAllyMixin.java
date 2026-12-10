@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * 这里给吸附加一层同盟判断，行为与 3.27 对齐。
  * 3.27 环境下该 wrap 同样能命中，但原版条件已先过滤，等价无害。
  */
-@Mixin(Void_Vortex_Entity.class)
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.effect.Void_Vortex_Entity")
 public abstract class VoidVortexAllyMixin extends Entity {
 
 	public VoidVortexAllyMixin(EntityType<?> type, Level level) {
