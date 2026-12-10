@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ import java.util.List;
  * 一份即可。
  */
 @Pseudo
-@Mixin(Storm_Serpent_Entity.class)
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.projectile.Storm_Serpent_Entity")
 public abstract class StormSerpentAreaMixin extends Entity implements StormSerpentAreaAccess {
 
 	@Unique
@@ -46,11 +47,11 @@ public abstract class StormSerpentAreaMixin extends Entity implements StormSerpe
 		this.cataclysm_mux$areaScale = scale;
 	}
 
-	@Redirect(method = "tick", require = 0,
+	@WrapOperation(method = "tick", require = 0,
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"))
-	private List<LivingEntity> cataclysm_mux$widenSlam(Level level, Class<LivingEntity> cls, AABB box) {
+	private List<LivingEntity> cataclysm_mux$widenSlam(Level level, Class<LivingEntity> cls, AABB box, Operation<List<LivingEntity>> original) {
 		double scale = this.cataclysm_mux$areaScale;
-		if (scale == 1.0) return level.getEntitiesOfClass(cls, box);
+		if (scale == 1.0) return original.call(level, cls, box);
 		double cx = (box.minX + box.maxX) * 0.5;
 		double cz = (box.minZ + box.maxZ) * 0.5;
 		double hx = (box.maxX - box.minX) * 0.5 * scale;

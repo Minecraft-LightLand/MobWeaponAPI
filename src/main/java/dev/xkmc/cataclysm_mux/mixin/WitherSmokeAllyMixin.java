@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 属于「对灾变行为的收敛修正」，与傀儡的具体实现无关。
  */
 @Pseudo
-@Mixin(Wither_Smoke_Effect_Entity.class)
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.effect.Wither_Smoke_Effect_Entity")
 public class WitherSmokeAllyMixin {
 
 	@Inject(method = "damage", at = @At("HEAD"), cancellable = true, remap = false, require = 0)

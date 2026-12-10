@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 让它按原有动画缩回并 {@code kill()}。
  */
 @Pseudo
-@Mixin(Tidal_Tentacle_Entity.class)
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.projectile.Tidal_Tentacle_Entity")
 public class TidalTentacleOrphanMixin {
 
 	/**

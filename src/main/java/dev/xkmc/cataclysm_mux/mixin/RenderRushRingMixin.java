@@ -6,7 +6,8 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 /**
  * 断魂战戟突进的「冲锋环」在服务端是空转的。
@@ -26,18 +27,18 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "com.github.L_Ender.cataclysm.capabilities.RenderRushCapability$RenderRushCapabilityImp")
 public class RenderRushRingMixin {
 
-	@Redirect(method = "tick", require = 0,
+	@WrapOperation(method = "tick", require = 0,
 			at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
-	private void cataclysm_mux$ring1(Level level, ParticleOptions type, double x, double y, double z, double dx, double dy, double dz) {
+	private void cataclysm_mux$ring1(Level level, ParticleOptions type, double x, double y, double z, double dx, double dy, double dz, Operation<Void> original) {
 		if (level instanceof ServerLevel sl) sl.sendParticles(type, x, y, z, 1, 0, 0, 0, 0);
-		else level.addParticle(type, x, y, z, dx, dy, dz);
+		else original.call(level, type, x, y, z, dx, dy, dz);
 	}
 
-	@Redirect(method = "tick", require = 0,
+	@WrapOperation(method = "tick", require = 0,
 			at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/world/level/Level;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
-	private void cataclysm_mux$ring2(Level level, ParticleOptions type, double x, double y, double z, double dx, double dy, double dz) {
+	private void cataclysm_mux$ring2(Level level, ParticleOptions type, double x, double y, double z, double dx, double dy, double dz, Operation<Void> original) {
 		if (level instanceof ServerLevel sl) sl.sendParticles(type, x, y, z, 1, 0, 0, 0, 0);
-		else level.addParticle(type, x, y, z, dx, dy, dz);
+		else original.call(level, type, x, y, z, dx, dy, dz);
 	}
 
 }
