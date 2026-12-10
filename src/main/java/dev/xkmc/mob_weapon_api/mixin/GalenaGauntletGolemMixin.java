@@ -30,7 +30,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link MagneticWeaponGolemMixin} 负责。
  */
 @Pseudo
-@Mixin(GalenaGauntletItem.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.item.GalenaGauntletItem")
 public class GalenaGauntletGolemMixin {
 
 	@Inject(method = "onUseTick", at = @At("HEAD"), remap = true, require = 0, cancellable = true)

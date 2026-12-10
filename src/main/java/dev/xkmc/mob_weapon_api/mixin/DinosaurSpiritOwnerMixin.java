@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -24,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * （渲染器用 {@code playerPos - dinoPos} 实现"潮汐锁定"，owner 为 null 时龙灵只会平移不会转）。
  */
 @Pseudo
-@Mixin(DinosaurSpiritEntity.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.entity.item.DinosaurSpiritEntity")
 public class DinosaurSpiritOwnerMixin {
 
 	@Inject(method = "getUsingPlayer", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
@@ -37,10 +38,10 @@ public class DinosaurSpiritOwnerMixin {
 	 * {@code tickTremorsaurus} 用 owner 构造伤害源。代理 {@code Player} 一旦被别的 mod 当成真玩家，
 	 * 就会在 {@code LivingDeathEvent} 里强转 {@code ServerPlayer} 崩服。这里换成真实 owner。
 	 */
-	@Redirect(method = "tickTremorsaurus", remap = false, require = 0,
+	@WrapOperation(method = "tickTremorsaurus", remap = false, require = 0,
 			at = @At(value = "INVOKE",
 					target = "Lcom/github/alexmodguy/alexscaves/server/misc/ACDamageTypes;causeSpiritDinosaurDamage(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/damagesource/DamageSource;"))
-	private DamageSource mobWeaponAPI$damageSource(RegistryAccess registryAccess, Entity source) {
+	private static DamageSource mobWeaponAPI$damageSource(RegistryAccess registryAccess, Entity source, Operation<DamageSource> original) {
 		return ACDamageTypes.causeSpiritDinosaurDamage(registryAccess, SpiritOwnerProxy.unwrap(source));
 	}
 

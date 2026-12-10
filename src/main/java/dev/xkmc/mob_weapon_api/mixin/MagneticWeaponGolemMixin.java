@@ -38,7 +38,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * </ul>
  */
 @Pseudo
-@Mixin(MagneticWeaponEntity.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.entity.item.MagneticWeaponEntity")
 public class MagneticWeaponGolemMixin {
 
 	@Shadow(remap = false)

@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code getDeltaMovement()} 近似判定"已停住"。
  */
 @Pseudo
-@Mixin(ExtinctionSpearEntity.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.entity.item.ExtinctionSpearEntity")
 public class ExtinctionSpearReturnMixin {
 
 	@Inject(method = "tick", at = @At("TAIL"), require = 0)

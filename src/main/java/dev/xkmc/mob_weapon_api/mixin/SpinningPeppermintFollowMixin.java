@@ -8,7 +8,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -26,19 +27,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 必须 {@code @Redirect} 掉那次调用本身。
  */
 @Pseudo
-@Mixin(SpinningPeppermintEntity.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.entity.item.SpinningPeppermintEntity")
 public class SpinningPeppermintFollowMixin {
 
-	@Redirect(method = "tick", at = @At(value = "INVOKE", remap = false,
+	@WrapOperation(method = "tick", at = @At(value = "INVOKE", remap = false,
 			target = "Lcom/github/alexmodguy/alexscaves/server/entity/item/SpinningPeppermintEntity;setSpinRadius(F)V"),
 			require = 0)
-	private void mobWeaponAPI$spinRadius(SpinningPeppermintEntity self, float radius) {
+	private static void mobWeaponAPI$spinRadius(SpinningPeppermintEntity self, float radius, Operation<Void> original) {
 		if (self.getOwner() instanceof Mob && self.getSeekingEntityId() != -1) {
 			// 与 Player 分支一致：半径从 4 收缩到 0，前 30 tick 盘旋、之后直线扑向目标
 			self.setSpinRadius(4.0F - 4.0F * Math.min(1F, self.tickCount / 30F));
 			return;
 		}
-		self.setSpinRadius(radius);
+		original.call(self, radius);
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"), require = 0)

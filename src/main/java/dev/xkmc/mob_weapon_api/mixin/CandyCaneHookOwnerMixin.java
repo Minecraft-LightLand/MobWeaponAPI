@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code setReeling(true)} 时才回收，其余时间正常飞行。
  */
 @Pseudo
-@Mixin(CandyCaneHookEntity.class)
+@Mixin(targets = "com.github.alexmodguy.alexscaves.server.entity.item.CandyCaneHookEntity")
 public class CandyCaneHookOwnerMixin {
 
 	@Inject(method = "isOwnerHoldingHook", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
