@@ -23,7 +23,7 @@ import java.util.UUID;
  * 让导弹重新锁定，避免白丢。对原版 Boss 弹也是正向行为。
  * 3.16 环境同名同逻辑同样命中，收敛向新行为。
  */
-@Mixin(Wither_Homing_Missile_Entity.class)
+@Mixin(targets = "com.github.L_Ender.cataclysm.entity.projectile.Wither_Homing_Missile_Entity")
 public abstract class WitherHomingMissileRetargetMixin extends Projectile {
 
 	@Shadow
