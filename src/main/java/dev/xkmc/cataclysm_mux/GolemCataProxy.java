@@ -231,9 +231,25 @@ public class GolemCataProxy {
 		}
 	}
 
+	public static void spawnEarthQuake(LivingEntity caster, Vec3 center, float yawDeg) {
+		try {
+			CataInterface.get().spawnEarthQuake(caster, center, yawDeg);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
 	public static void spawnEarthQuakeTracking(LivingEntity user, Vec3 dir, @Nullable LivingEntity target) {
 		try {
 			CataInterface.get().spawnEarthQuakeTracking(user, dir, target);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void spawnEarthQuakeTracking(LivingEntity caster, Vec3 center, float yawDeg, Vec3 dir, @Nullable LivingEntity target) {
+		try {
+			CataInterface.get().spawnEarthQuakeTracking(caster, center, yawDeg, dir, target);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -337,6 +353,14 @@ public class GolemCataProxy {
 		}
 	}
 
+	public static void summonStormSerpent(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float lateral, int warmup, double reachBonus) {
+		try {
+			CataInterface.get().summonStormSerpent(caster, center, yawDeg, target, lateral, warmup, reachBonus);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
 	public static void summonStormSerpent(LivingEntity user, LivingEntity target, float lateral, int warmup) {
 		try {
 			CataInterface.get().summonStormSerpent(user, target, lateral, warmup);
@@ -392,6 +416,14 @@ public class GolemCataProxy {
 	public static void massDestruction(LivingEntity user) {
 		try {
 			CataInterface.get().massDestruction(user);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void massDestruction(LivingEntity caster, Vec3 center) {
+		try {
+			CataInterface.get().massDestruction(caster, center);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -592,9 +624,25 @@ public class GolemCataProxy {
 		}
 	}
 
+	public static void guardianStompFangsRow(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float angleOffset) {
+		try {
+			CataInterface.get().guardianStompFangsRow(caster, center, yawDeg, target, angleOffset);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
 	public static void guardianStompFangsRing(LivingEntity user) {
 		try {
 			CataInterface.get().guardianStompFangsRing(user);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void guardianStompFangsRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		try {
+			CataInterface.get().guardianStompFangsRing(caster, center, yawDeg);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -640,6 +688,14 @@ public class GolemCataProxy {
 		}
 	}
 
+	public static void guardianSlamLanding(LivingEntity caster, Vec3 center) {
+		try {
+			CataInterface.get().guardianSlamLanding(caster, center);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
 	public static void scyllaSpinSound(LivingEntity user) {
 		try {
 			CataInterface.get().scyllaSpinSound(user);
@@ -659,6 +715,14 @@ public class GolemCataProxy {
 	public static void scyllaLightningSelfRing(LivingEntity user) {
 		try {
 			CataInterface.get().scyllaLightningSelfRing(user);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void scyllaLightningSelfRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		try {
+			CataInterface.get().scyllaLightningSelfRing(caster, center, yawDeg);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -699,6 +763,14 @@ public class GolemCataProxy {
 	public static void scyllaSummonRing(LivingEntity user) {
 		try {
 			CataInterface.get().scyllaSummonRing(user);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void scyllaSummonRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		try {
+			CataInterface.get().scyllaSummonRing(caster, center, yawDeg);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -774,9 +846,25 @@ public class GolemCataProxy {
 			LOGGER.error(e);
 		}
 	}
+
+	public static void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius) {
+		try {
+			CataInterface.get().ignisAreaPunch(caster, center, yawDeg, radius);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
 	public static void ignisAreaPunch(LivingEntity user, float radius, float arcDegrees) {
 		try {
 			CataInterface.get().ignisAreaPunch(user, radius, arcDegrees);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+		}
+	}
+
+	public static void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius, float arcDegrees) {
+		try {
+			CataInterface.get().ignisAreaPunch(caster, center, yawDeg, radius, arcDegrees);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 		}
@@ -970,6 +1058,15 @@ public class GolemCataProxy {
 	public static List<Entity> spawnSandstormGroup(LivingEntity user, int count, int life, float baseRadius, float speed) {
 		try {
 			return CataInterface.get().spawnSandstormGroup(user, count, life, baseRadius, speed);
+		} catch (Throwable e) {
+			LOGGER.error(e);
+			return List.of();
+		}
+	}
+
+	public static List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
+		try {
+			return CataInterface.get().spawnSandstormGroup(caster, center, yawDeg, count, life, baseRadius, speed);
 		} catch (Throwable e) {
 			LOGGER.error(e);
 			return List.of();

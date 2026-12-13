@@ -174,14 +174,20 @@ public interface CataInterface {
 
 	void spawnDesertStele(LivingEntity user, double x, double y, double z, int delay);
 
-	void spawnEarthQuake(LivingEntity user);
+	default void spawnEarthQuake(LivingEntity user) { spawnEarthQuake(user, user.position(), user.getYRot()); }
+	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向（由调用方决定，mux 不关心是谁的位置）。 */
+	void spawnEarthQuake(LivingEntity caster, Vec3 center, float yawDeg);
 
 	/**
 	 * An earthquake wave that starts moving along {@code dir} and keeps steering toward {@code target}
 	 * while it travels. Passing a null target makes it behave exactly like {@link #spawnEarthQuake}, so
 	 * a caller that only has a few targets can still fire the rest of the ring as plain waves.
 	 */
-	void spawnEarthQuakeTracking(LivingEntity user, Vec3 dir, @Nullable LivingEntity target);
+	default void spawnEarthQuakeTracking(LivingEntity user, Vec3 dir, @Nullable LivingEntity target) {
+		spawnEarthQuakeTracking(user, user.position(), user.getYRot(), dir, target);
+	}
+	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
+	void spawnEarthQuakeTracking(LivingEntity caster, Vec3 center, float yawDeg, Vec3 dir, @Nullable LivingEntity target);
 
 	boolean isEarthQuake(DamageSource source);
 
@@ -226,7 +232,11 @@ public interface CataInterface {
 	 * spawned {@code reachBonus} blocks further toward the target. The slam itself always lands a fixed
 	 * 8 blocks ahead of the serpent, so pushing the spawn point extends how far the attack reaches.
 	 */
-	void summonStormSerpent(LivingEntity user, LivingEntity target, float lateral, int warmup, double reachBonus);
+	default void summonStormSerpent(LivingEntity user, LivingEntity target, float lateral, int warmup, double reachBonus) {
+		summonStormSerpent(user, user.position(), user.getYRot(), target, lateral, warmup, reachBonus);
+	}
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	void summonStormSerpent(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float lateral, int warmup, double reachBonus);
 
 	// 先驱者 - 技能
 
@@ -263,7 +273,9 @@ public interface CataInterface {
 	 */
 	void gravityPull(LivingEntity user, double radius, double strength);
 
-	void massDestruction(LivingEntity user);
+	default void massDestruction(LivingEntity user) { massDestruction(user, user.position()); }
+	/** caster 定伤害来源与攻击力；center 定坐标。 */
+	void massDestruction(LivingEntity caster, Vec3 center);
 
 	void burst(LivingEntity user);
 
@@ -346,14 +358,20 @@ public interface CataInterface {
 	/**
 	 * Only the ring of runes around the golem, without the rows toward a target.
 	 */
-	void guardianStompFangsRing(LivingEntity user);
+	default void guardianStompFangsRing(LivingEntity user) { guardianStompFangsRing(user, user.position(), user.getYRot()); }
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	void guardianStompFangsRing(LivingEntity caster, Vec3 center, float yawDeg);
 
 	/**
 	 * A single row of runes from the golem toward {@code target}, rotated by {@code angleOffset}
 	 * radians. Skills that want several rows call this once per row so each row can pick its own
 	 * direction; nothing is delayed, so all rows appear in the same tick.
 	 */
-	void guardianStompFangsRow(LivingEntity user, LivingEntity target, float angleOffset);
+	default void guardianStompFangsRow(LivingEntity user, LivingEntity target, float angleOffset) {
+		guardianStompFangsRow(user, user.position(), user.getYRot(), target, angleOffset);
+	}
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	void guardianStompFangsRow(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float angleOffset);
 
 	void guardianUppercut(LivingEntity user, LivingEntity target);
 
@@ -361,7 +379,9 @@ public interface CataInterface {
 
 	void guardianGravityPunch(LivingEntity user, LivingEntity target);
 
-	void guardianSlamLanding(LivingEntity user);
+	default void guardianSlamLanding(LivingEntity user) { guardianSlamLanding(user, user.position()); }
+	/** caster 定伤害来源与攻击力；center 定坐标。 */
+	void guardianSlamLanding(LivingEntity caster, Vec3 center);
 
 	void guardianExplosionSound(LivingEntity user);
 
@@ -370,7 +390,9 @@ public interface CataInterface {
 	void scyllaStormParticles(LivingEntity user);
 
 	/** 一字闪电起手：傀儡脚下的青色冲击环（本体 attackState 18 tick25/53）+ 闪电爆裂粒子。 */
-	void scyllaLightningSelfRing(LivingEntity user);
+	default void scyllaLightningSelfRing(LivingEntity user) { scyllaLightningSelfRing(user, user.position(), user.getYRot()); }
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	void scyllaLightningSelfRing(LivingEntity caster, Vec3 center, float yawDeg);
 
 	/**
 	 * 一字闪电落地打击（本体 attackState 18 tick 25 与 53）：沿目标朝向排一排闪电。
@@ -396,7 +418,9 @@ public interface CataInterface {
 	void scyllaSummonGather(LivingEntity user, int tick);
 
 	/** 召唤幻影水蛇咆哮（本体 attackState 26 tick 30）：本体脚下蓝色冲击环。 */
-	void scyllaSummonRing(LivingEntity user);
+	default void scyllaSummonRing(LivingEntity user) { scyllaSummonRing(user, user.position(), user.getYRot()); }
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	void scyllaSummonRing(LivingEntity caster, Vec3 center, float yawDeg);
 
 	/** 召唤幻影水蛇咆哮音效与白色声波粒子（本体 attackState 26 tick 30/33/36/39）。 */
 	void scyllaSummonRoar(LivingEntity user);
@@ -421,12 +445,16 @@ public interface CataInterface {
 
 	void ignisEarthquakeFX(LivingEntity user, float shakeRadius);
 
-	void ignisAreaPunch(LivingEntity user, float radius);
+	default void ignisAreaPunch(LivingEntity user, float radius) { ignisAreaPunch(user, user.position(), user.getYRot(), radius); }
+	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
+	void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius);
 
 	/**
 	 * 同 {@link #ignisAreaPunch}，但可指定扇形弧度（度）。360 即整圆。数值照本体 AreaAttack。
 	 */
-	void ignisAreaPunch(LivingEntity user, float radius, float arcDegrees);
+	default void ignisAreaPunch(LivingEntity user, float radius, float arcDegrees) { ignisAreaPunch(user, user.position(), user.getYRot(), radius, arcDegrees); }
+	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
+	void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius, float arcDegrees);
 	/**
 	 * 焰魔反击（本体 STRIKE）：向前方扇形释放冲击波——扇形 AreaAttack
 	 * (半径 5.25 / 120° / 1.25×攻击 + 0.1×最大生命) + 逐圈外扩的扇形震地波
@@ -518,7 +546,11 @@ public interface CataInterface {
 	 * 在施法者身边生成 count 个环绕沙暴，并按半径档位分配环绕位置，档位 0 为最内侧。
 	 * 返回生成的沙暴实体，供调用方后续下达追踪/归位指令。
 	 */
-	List<Entity> spawnSandstormGroup(LivingEntity user, int count, int life, float baseRadius, float speed);
+	default List<Entity> spawnSandstormGroup(LivingEntity user, int count, int life, float baseRadius, float speed) {
+		return spawnSandstormGroup(user, user.position(), user.getYRot(), count, life, baseRadius, speed);
+	}
+	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
+	List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed);
 
 	/**
 	 * 取得该施法者当前拥有的全部环绕沙暴（含正在追踪目标的），按档位从内到外排序。
