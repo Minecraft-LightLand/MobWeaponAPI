@@ -1207,7 +1207,221 @@ public class CataInterfaceImpl_0316 implements CataInterface {
 			launch(user, e);
 		}
 	}
+	// ===== caster/center 分离重载：伤害/攻击力取 caster，坐标/朝向取显式 center/yawDeg =====
 
+	@Override
+	public void massDestruction(LivingEntity caster, Vec3 center) {
+		if (caster.level().isClientSide()) return;
+		double atk = caster.getAttributeValue(Attributes.ATTACK_DAMAGE);
+		AABB box = new AABB(center.x - 3.0, center.y - 3.0, center.z - 3.0, center.x + 3.0, center.y + 3.0, center.z + 3.0);
+		for (LivingEntity e : caster.level().getEntitiesOfClass(LivingEntity.class, box)) {
+			if (e == caster || e.isAlliedTo(caster)) continue;
+			e.hurt(caster.level().damageSources().mobAttack(caster), (float) (atk * 1.5));
+			double d0 = e.getX() - center.x;
+			double d1 = e.getZ() - center.z;
+			double d2 = Math.max(d0 * d0 + d1 * d1, 0.001);
+			e.push(d0 / d2 * 4.0, 0.2, d1 / d2 * 4.0);
+		}
+	}
+
+	@Override
+	public void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius) {
+		if (caster.level().isClientSide()) return;
+		Level level = caster.level();
+		DamageSource source = caster.damageSources().mobAttack(caster);
+		float base = (float) (caster.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5F);
+		double bodyRot = yawDeg % 360;
+		if (bodyRot < 0) bodyRot += 360;
+		AABB box = new AABB(center.x - radius, center.y - 2.5F, center.z - radius, center.x + radius, center.y + 2.5F, center.z + radius);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
+			if (e == caster || caster.isAlliedTo(e)) continue;
+			float dist = (float) Math.sqrt((e.getZ() - center.z) * (e.getZ() - center.z) + (e.getX() - center.x) * (e.getX() - center.x));
+			if (dist > radius) continue;
+			float angle = (float) ((Math.atan2(e.getZ() - center.z, e.getX() - center.x) * (180 / Math.PI) - 90) % 360);
+			if (angle < 0) angle += 360;
+			double rel = angle - bodyRot;
+			if ((rel <= 22.5F && rel >= -22.5F) || (rel >= 360 - 22.5F || rel <= -360 + 22.5F)) {
+				e.hurt(source, base + e.getMaxHealth() * 0.15F);
+			}
+		}
+	}
+
+	@Override
+	public void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius, float arcDegrees) {
+		if (caster.level().isClientSide()) return;
+		Level level = caster.level();
+		DamageSource source = caster.damageSources().mobAttack(caster);
+		float base = (float) (caster.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.5F);
+		double bodyRot = yawDeg % 360;
+		if (bodyRot < 0) bodyRot += 360;
+		float half = arcDegrees / 2f;
+		AABB box = new AABB(center.x - radius, center.y - 2.5F, center.z - radius, center.x + radius, center.y + 2.5F, center.z + radius);
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box)) {
+			if (e == caster || caster.isAlliedTo(e)) continue;
+			float dist = (float) Math.sqrt((e.getZ() - center.z) * (e.getZ() - center.z) + (e.getX() - center.x) * (e.getX() - center.x));
+			if (dist > radius) continue;
+			float angle = (float) ((Math.atan2(e.getZ() - center.z, e.getX() - center.x) * (180 / Math.PI) - 90) % 360);
+			if (angle < 0) angle += 360;
+			double rel = angle - bodyRot;
+			if (half >= 180f || (rel <= half && rel >= -half) || (rel >= 360 - half || rel <= -360 + half)) {
+				if (e.hurt(source, base + e.getMaxHealth() * 0.15F)) {
+					if (e.isDamageSourceBlocked(source) && e instanceof Player player) {
+						player.disableShield(true);
+					}
+				}
+			}
+		}
+	}
+
+	@Override
+	public void spawnEarthQuake(LivingEntity caster, Vec3 center, float yawDeg) {
+		Vec3 floor = findFloor(caster.level(), center, 32);
+		if (floor == null) return;
+		float vec = 0.0f, math = 0.8f;
+		double theta = yawDeg * (Math.PI / 180) + Math.PI / 2;
+		double vecX = Math.cos(theta);
+		double vecZ = Math.sin(theta);
+		float f = (float) Math.cos(yawDeg * (Math.PI / 180));
+		float f1 = (float) Math.sin(yawDeg * (Math.PI / 180));
+		EarthQuake_Entity peq = new EarthQuake_Entity(caster.level(), caster);
+		peq.setDamage((float) CMConfig.AncientRemnantEarthQuakeDamage);
+		peq.setPos(floor.x + vec * vecX + f * math, floor.y + 0.4, floor.z + vec * vecZ + f1 * math);
+		peq.setDeltaMovement(vecX * 0.45, 0, vecZ * 0.45);
+		caster.level().addFreshEntity(peq);
+	}
+
+	@Override
+	public void spawnEarthQuakeTracking(LivingEntity caster, Vec3 center, float yawDeg, Vec3 dir, @Nullable LivingEntity target) {
+		Vec3 floor = findFloor(caster.level(), center, 32);
+		if (floor == null) return;
+		Vec3 flat = new Vec3(dir.x, 0.0D, dir.z);
+		if (flat.lengthSqr() < 1.0E-6D) return;
+		flat = flat.normalize();
+		TrackingEarthQuakeEntity_0316 peq = new TrackingEarthQuakeEntity_0316(caster.level(), caster, flat);
+		peq.setDamage((float) CMConfig.AncientRemnantEarthQuakeDamage);
+		peq.setPos(floor.x + flat.x * 0.8, floor.y + 0.4, floor.z + flat.z * 0.8);
+		peq.setTrackedTarget(target);
+		caster.level().addFreshEntity(peq);
+	}
+
+	@Override
+	public void guardianSlamLanding(LivingEntity caster, Vec3 center) {
+		if (caster.level().isClientSide()) return;
+		caster.level().playSound(null, center.x, center.y, center.z,
+				ModSounds.ENDER_GUARDIAN_FIST.get(), SoundSource.HOSTILE, 0.5F, 1.0F + caster.getRandom().nextFloat() * 0.1F);
+		ScreenShake_Entity.ScreenShake(caster.level(), center, 20, 0.3F, 0, 20);
+		switch (caster.getRandom().nextInt(3)) {
+			case 0 -> strikeGuardianRune(caster, center, 8, 0.5);
+			case 1 -> strikeGuardianRune(caster, center, 10, 0.75);
+			default -> strikeGuardianRune(caster, center, 12, 1);
+		}
+	}
+
+	private void strikeGuardianRune(LivingEntity caster, Vec3 center, int rune, double time) {
+		for (int i = 0; i < rune; i++) {
+			float throwAngle = i * Mth.PI / (rune / 2);
+			for (int k = 0; k < 8; ++k) {
+				double d2 = 1.15D * (double) (k + 1);
+				int d3 = (int) (time * (k + 1));
+				spawnGuardianFangs(caster, center.x + (double) Mth.cos(throwAngle) * 1.25D * d2,
+						center.z + (double) Mth.sin(throwAngle) * 1.25D * d2,
+						center.y, center.y + 2, throwAngle, d3);
+			}
+		}
+	}
+
+	@Override
+	public void guardianStompFangsRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		if (caster.level().isClientSide()) return;
+		caster.level().playSound(null, center.x, center.y, center.z,
+				ModSounds.ENDER_GUARDIAN_FIST.get(), SoundSource.HOSTILE, 0.3F, 1.0F + caster.getRandom().nextFloat() * 0.1F);
+		ScreenShake_Entity.ScreenShake(caster.level(), center, 10, 0.1F, 0, 5);
+		double d0 = center.y - 2.0D;
+		double d1 = center.y + 1.0D;
+		float angle2 = 0.01745329251F * yawDeg;
+		for (int k = 0; k < 6; ++k) {
+			float f2 = angle2 + (float) k * (float) Math.PI * 2.0F / 6.0F + ((float) Math.PI * 2F / 5F);
+			spawnGuardianFangs(caster, center.x + (double) Mth.cos(f2) * 2.5D, center.z + (double) Mth.sin(f2) * 2.5D, d0, d1, f2, 3);
+		}
+		for (int k = 0; k < 11; ++k) {
+			float f3 = angle2 + (float) k * (float) Math.PI * 2.0F / 11.0F + ((float) Math.PI * 2F / 10F);
+			spawnGuardianFangs(caster, center.x + (double) Mth.cos(f3) * 3.5D, center.z + (double) Mth.sin(f3) * 3.5D, d0, d1, f3, 10);
+		}
+		for (int k = 0; k < 14; ++k) {
+			float f4 = angle2 + (float) k * (float) Math.PI * 2.0F / 14.0F + ((float) Math.PI * 2F / 20F);
+			spawnGuardianFangs(caster, center.x + (double) Mth.cos(f4) * 4.5D, center.z + (double) Mth.sin(f4) * 4.5D, d0, d1, f4, 15);
+		}
+	}
+
+	@Override
+	public void guardianStompFangsRow(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float angleOffset) {
+		if (caster.level().isClientSide()) return;
+		if (target == null) return;
+		double d0 = Math.min(target.getY(), center.y);
+		double d1 = Math.max(target.getY(), center.y) + 1.0D;
+		float f = (float) Mth.atan2(target.getZ() - center.z, target.getX() - center.x) + angleOffset;
+		for (int l = 0; l < 13; ++l) {
+			double d2 = 1.25D * (double) (l + 1);
+			spawnGuardianFangs(caster, center.x + (double) Mth.cos(f) * d2, center.z + (double) Mth.sin(f) * d2, d0, d1, f, 0);
+		}
+	}
+
+	@Override
+	public void scyllaLightningSelfRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		if (!(caster.level() instanceof ServerLevel sl)) return;
+		sl.sendParticles(new RingParticle.RingData(0f, (float) Math.PI / 2f, 30, 143 / 255f, 241 / 255f, 215 / 255f, 1.0f, 65f, false, RingParticle.EnumRingBehavior.SHRINK),
+				center.x, center.y + 0.02, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+		sl.sendParticles(ModParticle.LIGHTNING_EXPLODE.get(), center.x, center.y + 0.1, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+	}
+
+	@Override
+	public void scyllaSummonRing(LivingEntity caster, Vec3 center, float yawDeg) {
+		if (!(caster.level() instanceof ServerLevel sl)) return;
+		sl.sendParticles(new RingParticle.RingData(0f, (float) Math.PI / 2f, 30, 94 / 255f, 150 / 255f, 226 / 255f, 1.0f, 65f, false, RingParticle.EnumRingBehavior.GROW),
+				center.x, center.y + 0.02, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+	}
+
+	@Override
+	public void summonStormSerpent(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float lateral, int warmup, double areaScale) {
+		if (target == null) return;
+		float f = Mth.cos(yawDeg * ((float) Math.PI / 180F));
+		float f1 = Mth.sin(yawDeg * ((float) Math.PI / 180F));
+		double d0 = center.x + f * lateral;
+		double d2 = center.z + f1 * lateral;
+		double d1 = findFloorY(caster.level(), d0, center.y, d2);
+		double d3 = target.getX() - d0;
+		double d4 = target.getY(0.35) - d1;
+		double d5 = target.getZ() - d2;
+		Vec3 vec3 = new Vec3(d3, d4, d5).normalize();
+		Storm_Serpent_Entity serpent = new Storm_Serpent_Entity(caster.level(), d0, d1, d2,
+				(float) Mth.atan2(vec3.z, vec3.x), warmup, caster, (float) CMConfig.ScyllaSnakeDamage, target, lateral < 0);
+		if (areaScale != 1.0 && serpent instanceof StormSerpentAreaAccess acc) {
+			acc.cataclysm_mux$setAreaScale(areaScale);
+		}
+		caster.level().addFreshEntity(serpent);
+	}
+
+	@Override
+	public List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
+		if (caster.level().isClientSide()) return List.of();
+		Level level = caster.level();
+		List<Entity> ans = new ArrayList<>();
+		for (int i = 0; i < count; i++) {
+			float ringBase = (float) (i / 3) * (float) Math.PI / 3f;
+			float inRing = (float) (i % 3) * (float) Math.PI * 2f / 3f;
+			float offset = ringBase + inRing;
+			float radius = baseRadius + (i / 3) * 4.0F;
+			double sx = center.x + Math.cos(offset) * radius;
+			double sy = center.y;
+			double sz = center.z + Math.sin(offset) * radius;
+			SandstormOrbitEntity_0316 storm = new SandstormOrbitEntity_0316(level, sx, sy, sz, life, offset, caster, baseRadius, speed);
+			storm.setSlot(i);
+			level.addFreshEntity(storm);
+			ans.add(storm);
+		}
+		level.playSound(null, center.x, center.y, center.z, ModSounds.SANDSTORM.get(), SoundSource.HOSTILE, 0.8F, 1.0F);
+		return ans;
+	}
 	public void burst(LivingEntity user) {
 		guardianAreaAttack(user, 7.5F, 6.0F, 1.0F, (float) CMConfig.EnderguardianKnockbackHpdamage, 0, 0, true);
 	}
