@@ -51,9 +51,14 @@ public class SmartHoldRangedAttackGoal<E extends Mob> extends SmartRangedAttackG
 		ItemStack stack = mob.getItemInHand(holder.getWeaponHand());
 		Optional<WeaponStatus> status = getWeaponStatus(stack);
 		if (status.isEmpty()) return false;
-		// 滞空（大跳 / 冲锋途中）绝不抢占：落地结算在 GolemMeleeGoal.tick() 里，
-		// 被 hold goal 占住 MOVE+LOOK 就跑不到，表现为「落地呆一下再突然结算」。
-		if (!mob.onGround()) return false;
+		// 大跳 / 冲锋 / 后撤进行中绝不抢占：这些离地技能占用 MOVE+LOOK，
+		// 被 hold goal 抢走就永远跑不到落地结算（表现为「落地呆一下再突然结算」）。
+		// <p>
+		// 用 {@code melee.isBusy()}（技能占用锁）而不是 {@code !mob.onGround()}：后者是错误代理，
+		// 会连「被击飞 / 走空 / 游泳 / 骑乘」这类真滞空也挡掉 —— 骑乘时乘客由 {@code positionRider}
+		// 摆放、自己不做碰撞，{@code onGround()} 恒为 false，于是骑上去就永久哑火。
+		// 真滞空（非技能占用）时武器应当照常可用。
+		if (melee.isBusy()) return false;
 		// 贴身就该出手的武器（守卫者护手）：进了近战射程就不启动，交给近战 goal。
 		// 只在 canContinueToUse 里拦会变成「启动→立刻停→再启动」的高频抖动。
 		var weapon = get(stack);
