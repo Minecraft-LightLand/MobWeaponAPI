@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,6 +24,7 @@ import java.util.UUID;
  * 让导弹重新锁定，避免白丢。对原版 Boss 弹也是正向行为。
  * 3.27 与原版 3.16 同名同逻辑同样命中，收敛向新行为。
  */
+@Pseudo
 @Mixin(targets = "com.github.L_Ender.cataclysm.entity.projectile.Wither_Homing_Missile_Entity")
 public abstract class WitherHomingMissileRetargetMixin extends Projectile {
 
@@ -38,7 +40,7 @@ public abstract class WitherHomingMissileRetargetMixin extends Projectile {
 		super(type, level);
 	}
 
-	@Inject(method = "tick", at = @At("HEAD"))
+	@Inject(method = "tick()V", at = @At("HEAD"), require = 0)
 	private void cataclysm_mux_0316$retarget(CallbackInfo ci) {
 		if (this.level().isClientSide) return;
 		if (this.finalTarget != null && this.finalTarget.isAlive()) return;
