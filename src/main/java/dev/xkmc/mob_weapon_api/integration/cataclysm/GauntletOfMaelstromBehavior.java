@@ -26,4 +26,10 @@ public class GauntletOfMaelstromBehavior implements IHoldWeaponBehavior {
 	}
 
 
+
+	/** 近战型 HOLD：只用「蓄力/持续使用」出招，不挥砍。挥砍会把 meleeTime 拉满，hold 分支永远进不去。 */
+	@Override
+	public boolean canMelee() {
+		return false;
+	}
 }

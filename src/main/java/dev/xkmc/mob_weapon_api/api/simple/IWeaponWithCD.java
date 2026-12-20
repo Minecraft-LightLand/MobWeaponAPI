@@ -17,4 +17,14 @@ public interface IWeaponWithCD {
 		return current >= MobWeaponAPI.TIMESTAMP.getOrDefault(stack, 0L);
 	}
 
+	/** 这把武器现在还有没有弹药（不涉及冷却）。 */
+	default boolean hasAmmo(ProjectileWeaponUser user, ItemStack stack) {
+		return true;
+	}
+
+	/** 使用这把武器时要不要和敌人保持距离。默认 true；必须贴近的武器返回 false。 */
+	default boolean keepDistance() {
+		return true;
+	}
+
 }

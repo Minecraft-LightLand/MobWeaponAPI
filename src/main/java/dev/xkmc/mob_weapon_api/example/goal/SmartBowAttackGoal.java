@@ -4,6 +4,7 @@ import dev.xkmc.mob_weapon_api.api.ai.IWeaponHolder;
 import dev.xkmc.mob_weapon_api.api.goals.IMeleeGoal;
 import dev.xkmc.mob_weapon_api.registry.WeaponRegistry;
 import dev.xkmc.mob_weapon_api.registry.WeaponStatus;
+import dev.xkmc.mob_weapon_api.util.WeaponUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -26,13 +27,26 @@ public class SmartBowAttackGoal<E extends Mob> extends SmartRangedAttackGoal<E> 
 	@Override
 	public boolean mayActivate(ItemStack stack) {
 		var weapon = WeaponRegistry.BOW.get(mob, stack);
-		if (weapon.isEmpty()) return false;
-		return weapon.get().hasProjectile(holder.toUser(), stack);
-	}
+        return weapon.map(iBowBehavior -> iBowBehavior.hasProjectile(holder.toUser(), stack)).orElse(false);
+    }
 
 	@Override
 	public Optional<WeaponStatus> getWeaponStatus(ItemStack stack) {
 		return WeaponRegistry.BOW.getProperties(stack);
+	}
+
+	/**
+	 * {@code mayActivate} 已经只判断"有没有弹药"（{@code hasProjectile}），不含冷却，
+	 * 所以 {@code checkSwitch} 直接用它就能正确识别"弹药耗尽 → 切近战"。
+	 */
+	@Override
+	public boolean isAvailable(ItemStack stack) {
+		return mayActivate(stack);
+	}
+
+	@Override
+	public boolean shouldUseForMelee(ItemStack other) {
+		return !WeaponUtil.isBetterWeapon(mob, other, mob.getMainHandItem());
 	}
 
 	@Override

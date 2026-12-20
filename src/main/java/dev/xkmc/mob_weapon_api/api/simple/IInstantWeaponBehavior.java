@@ -10,4 +10,9 @@ public interface IInstantWeaponBehavior extends IWeaponWithCD {
 
 	int trigger(ProjectileWeaponUser user, ItemStack stack, LivingEntity target);
 
+	/** 近战能否用这把武器真正出招。默认 true；纯技能、不挥砍的武器返回 false。 */
+	default boolean canMelee() {
+		return true;
+	}
+
 }
