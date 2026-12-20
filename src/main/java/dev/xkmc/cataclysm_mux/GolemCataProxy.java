@@ -1073,6 +1073,13 @@ public class GolemCataProxy {
 		}
 	}
 
+	/**
+	 * 同上，但沙暴环绕跟随的是 {@code follow} 而不是 {@code caster}（伤害归属仍是 caster）。
+	 */
+	public static List<Entity> spawnSandstormGroup(LivingEntity caster, LivingEntity follow, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
+		return CataInterface.get().spawnSandstormGroup(caster, follow, center, yawDeg, count, life, baseRadius, speed);
+	}
+
 	public static List<Entity> getSandstorms(LivingEntity user) {
 		try {
 			return CataInterface.get().getSandstorms(user);
