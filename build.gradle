@@ -106,8 +106,7 @@ jar {
                 "Implementation-Title"    : project.name,
                 "Implementation-Version"  : project.jar.archiveVersion,
                 "Implementation-Vendor"   : "xkmc",
-                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-                'MixinConfigs'            : "${mod_id}.mixins.json"
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 }
@@ -148,8 +147,8 @@ repositories {
 dependencies {
     implementation "com.tterrag.registrate:Registrate:${registrate_version}"
 
-    implementation jarJar(group: 'dev.xkmc', name: 'cataclysm_mux_0316', version: "[1.0.5,)")
-    implementation jarJar(group: 'dev.xkmc', name: 'cataclysm_mux_0327', version: "[1.0.5,)")
+    implementation jarJar(group: 'dev.xkmc', name: 'cataclysm_mux_0316', version: "[1.0.6,)")
+    implementation jarJar(group: 'dev.xkmc', name: 'cataclysm_mux_0327', version: "[1.0.6,)")
 
     implementation "mezz.jei:jei-${jei_minecraft_version}:${jei_version}"
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"

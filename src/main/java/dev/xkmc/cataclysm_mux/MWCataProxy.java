@@ -51,8 +51,12 @@ public class MWCataProxy {
 	}
 
 	public static int shootMissile(LivingEntity player, Vec3 dir) {
+		return shootMissile(player, dir, player.position().add(0, player.getEyeHeight(), 0));
+	}
+
+	public static int shootMissile(LivingEntity player, Vec3 dir, Vec3 pos) {
 		try {
-			return CataInterface.get().shootMissile(player, dir);
+			return CataInterface.get().shootMissile(player, dir, pos);
 		} catch (Throwable e) {
 			LOGGER.throwing(e);
 		}
@@ -168,4 +172,98 @@ public class MWCataProxy {
 		return null;
 	}
 
+
+	public static void bulwarkParticles(LivingEntity user) {
+		try {
+			CataInterface.get().bulwarkParticles(user);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+	}
+
+	public static int bulwarkBurst(LivingEntity user) {
+		try {
+			return CataInterface.get().bulwarkBurst(user);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static void bulwarkImpactTick(LivingEntity user) {
+		try {
+			CataInterface.get().bulwarkImpactTick(user);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+	}
+
+	public static void guardPull(LivingEntity user) {
+		try {
+			CataInterface.get().guardPull(user);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+	}
+
+	public static int annihilatorSlam(LivingEntity user) {
+		try {
+			return CataInterface.get().annihilatorSlam(user);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static int immolatorStrike(LivingEntity user, boolean soul) {
+		try {
+			return CataInterface.get().immolatorStrike(user, soul);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static int incineratorStrike(LivingEntity user, boolean soul) {
+		try {
+			return CataInterface.get().incineratorStrike(user, soul);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static int shootWitherHowitzer(LivingEntity user, Vec3 dir) {
+		try {
+			return CataInterface.get().shootWitherHowitzer(user, dir);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static void soulRenderRush(LivingEntity user, int time) {
+		try {
+			CataInterface.get().soulRenderRush(user, time);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+	}
+
+	public static int tidalTendon(LivingEntity user, LivingEntity target) {
+		try {
+			return CataInterface.get().tidalTendon(user, target);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+		return 20;
+	}
+
+	public static void ignisChargeFx(LivingEntity user, boolean soul, float radius) {
+		try {
+			CataInterface.get().ignisChargeFx(user, soul, radius);
+		} catch (Throwable e) {
+			LOGGER.throwing(e);
+		}
+	}
 }
