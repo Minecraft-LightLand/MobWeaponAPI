@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -16,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
  * 这里给吸附加一层同盟判断，行为与 3.27 对齐。
  * 3.27 环境下该 wrap 同样能命中，但原版条件已先过滤，等价无害。
  */
+@Pseudo
 @Mixin(Void_Vortex_Entity.class)
 public abstract class VoidVortexAllyMixin extends Entity {
 
@@ -23,7 +25,7 @@ public abstract class VoidVortexAllyMixin extends Entity {
 		super(type, level);
 	}
 
-	@WrapOperation(method = "tick", at = @At(value = "INVOKE",
+	@WrapOperation(method = "tick", require = 0, at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
 	private void cataclysm_mux_0316$allyExempt(LivingEntity entity, Vec3 vec, Operation<Void> op) {
 		LivingEntity owner = ((Void_Vortex_Entity) (Object) this).getOwner();
