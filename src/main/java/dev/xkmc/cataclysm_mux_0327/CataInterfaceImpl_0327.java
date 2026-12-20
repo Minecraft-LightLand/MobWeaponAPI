@@ -1396,7 +1396,7 @@ public class CataInterfaceImpl_0327 implements CataInterface {
 	}
 
 	@Override
-	public List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
+	public List<Entity> spawnSandstormGroup(LivingEntity caster, LivingEntity follow, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
 		if (caster.level().isClientSide()) return List.of();
 		Level level = caster.level();
 		List<Entity> ans = new ArrayList<>();
@@ -1410,6 +1410,8 @@ public class CataInterfaceImpl_0327 implements CataInterface {
 			double sz = center.z + Math.sin(offset) * radius;
 			SandstormOrbitEntity_0327 storm = new SandstormOrbitEntity_0327(level, sx, sy, sz, life, offset, caster, baseRadius, speed);
 			storm.setSlot(i);
+			// 环绕跟随实际在场的实体（乘客释放时是坐骑），伤害归属仍是 caster
+			storm.setFollowTarget(follow);
 			level.addFreshEntity(storm);
 			ans.add(storm);
 		}

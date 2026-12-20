@@ -39,6 +39,9 @@ public class SandstormOrbitEntity_0327 extends Sandstorm_Entity {
 	@Nullable
 	private LivingEntity target;
 	private float targetId = -1;
+	/** 环绕跟随的实体；{@code null} 表示跟随 {@link #getCaster()}。 */
+	@Nullable
+	private LivingEntity followTarget;
 
 	public SandstormOrbitEntity_0327(Level worldIn, double x, double y, double z, int lifespan, float offset,
 			LivingEntity casterIn, float radius, float speed) {
@@ -67,6 +70,11 @@ public class SandstormOrbitEntity_0327 extends Sandstorm_Entity {
 		this.slot = slot;
 	}
 
+	/** 设置环绕跟随的实体（与伤害归属 caster 解耦）。 */
+	public void setFollowTarget(@Nullable LivingEntity followTarget) {
+		this.followTarget = followTarget;
+	}
+
 	@Nullable
 	public LivingEntity getTarget() {
 		if (target != null && target.isAlive() && target.isRemoved() == false) return target;
@@ -87,7 +95,7 @@ public class SandstormOrbitEntity_0327 extends Sandstorm_Entity {
 
 	@Override
 	protected void updateMotion() {
-		LivingEntity owner = this.getCaster();
+		LivingEntity owner = this.followTarget != null ? this.followTarget : this.getCaster();
 		if (owner == null) return;
 		LivingEntity chasing = getTarget();
 		if (chasing != null) {
