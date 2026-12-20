@@ -550,7 +550,17 @@ public interface CataInterface {
 		return spawnSandstormGroup(user, user.position(), user.getYRot(), count, life, baseRadius, speed);
 	}
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
-	List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed);
+	default List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
+		return spawnSandstormGroup(caster, caster, center, yawDeg, count, life, baseRadius, speed);
+	}
+
+	/**
+	 * 同上，但沙暴环绕跟随的是 {@code follow} 而不是 {@code caster}。
+	 * <p>
+	 * 乘客释放技能时：伤害归属是乘客（{@code caster}），但沙暴要绕着
+	 * 实际在场的坐骑（{@code follow}）转，否则整圈沙暴会跟着乘客走。
+	 */
+	List<Entity> spawnSandstormGroup(LivingEntity caster, LivingEntity follow, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed);
 
 	/**
 	 * 取得该施法者当前拥有的全部环绕沙暴（含正在追踪目标的），按档位从内到外排序。
