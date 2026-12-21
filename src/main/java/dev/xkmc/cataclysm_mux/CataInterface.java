@@ -21,15 +21,7 @@ import org.jetbrains.annotations.Nullable;
 public interface CataInterface {
 
 	static CataInterface get() {
-		try {
-			ModFileInfo cataclysm = LoadingModList.get().getModFileById("cataclysm");
-			if (cataclysm == null) return null;
-			return cataclysm.getMods().stream().anyMatch(modInfo -> modInfo.getModId().equals("cataclysm")
-					&& modInfo.getVersion().compareTo(new DefaultArtifactVersion("3.16")) > 0)
-					? new CataInterfaceImpl_0327() : new CataInterfaceImpl_0316();
-		} catch (Throwable e) {
-			return null;
-		}
+		return CataclysmMux.get();
 	}
 
 	record ProjectileData(Projectile proj, float speed, float gravity, int cooldown) {
