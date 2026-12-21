@@ -1,8 +1,5 @@
 package dev.xkmc.cataclysm_mux;
 
-import java.util.function.Predicate;
-import dev.xkmc.cataclysm_mux_0316.CataInterfaceImpl_0316;
-import dev.xkmc.cataclysm_mux_0327.CataInterfaceImpl_0327;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -11,25 +8,15 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
-import org.jetbrains.annotations.Nullable;
+import java.util.function.Predicate;
 
 public interface CataInterface {
 
 	static CataInterface get() {
-		try {
-			ModFileInfo cataclysm = LoadingModList.get().getModFileById("cataclysm");
-			if (cataclysm == null) return null;
-			return cataclysm.getMods().stream().anyMatch(modInfo -> modInfo.getModId().equals("cataclysm")
-					&& modInfo.getVersion().compareTo(new DefaultArtifactVersion("3.16")) > 0)
-					? new CataInterfaceImpl_0327() : new CataInterfaceImpl_0316();
-		} catch (Throwable e) {
-			return null;
-		}
+		return CataclysmMux.get();
 	}
 
 	record ProjectileData(Projectile proj, float speed, float gravity, int cooldown) {
@@ -93,6 +80,7 @@ public interface CataInterface {
 	void spawnHalberdCircle(LivingEntity user, Vec3 pos, int count, float radius, int delay);
 
 	void spawnWindmillHalberd(LivingEntity user, Vec3 pos, int branches, int perBranch, float initRadius, float radiusIncr, float curve, int delay);
+
 	/**
 	 * 向前方扇形区域召唤一圈幻影战戟，复刻灾变 Maledictus_Entity#radagonskill。
 	 * yaw 为施法者朝向（度），distance 为该圈半径，spreadArc 为扇形张角（单位 π，本体用 0.7 = 126°）。
@@ -149,7 +137,10 @@ public interface CataInterface {
 
 	void spawnDesertStele(LivingEntity user, double x, double y, double z, int delay);
 
-	default void spawnEarthQuake(LivingEntity user) { spawnEarthQuake(user, user.position(), user.getYRot()); }
+	default void spawnEarthQuake(LivingEntity user) {
+		spawnEarthQuake(user, user.position(), user.getYRot());
+	}
+
 	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向（由调用方决定，mux 不关心是谁的位置）。 */
 	void spawnEarthQuake(LivingEntity caster, Vec3 center, float yawDeg);
 
@@ -161,6 +152,7 @@ public interface CataInterface {
 	default void spawnEarthQuakeTracking(LivingEntity user, Vec3 dir, @Nullable LivingEntity target) {
 		spawnEarthQuakeTracking(user, user.position(), user.getYRot(), dir, target);
 	}
+
 	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
 	void spawnEarthQuakeTracking(LivingEntity caster, Vec3 center, float yawDeg, Vec3 dir, @Nullable LivingEntity target);
 
@@ -210,6 +202,7 @@ public interface CataInterface {
 	default void summonStormSerpent(LivingEntity user, LivingEntity target, float lateral, int warmup, double reachBonus) {
 		summonStormSerpent(user, user.position(), user.getYRot(), target, lateral, warmup, reachBonus);
 	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	void summonStormSerpent(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float lateral, int warmup, double reachBonus);
 
@@ -244,7 +237,10 @@ public interface CataInterface {
 	 */
 	void gravityPull(LivingEntity user, double radius, double strength);
 
-	default void massDestruction(LivingEntity user) { massDestruction(user, user.position()); }
+	default void massDestruction(LivingEntity user) {
+		massDestruction(user, user.position());
+	}
+
 	/** caster 定伤害来源与攻击力；center 定坐标。 */
 	void massDestruction(LivingEntity caster, Vec3 center);
 
@@ -329,7 +325,10 @@ public interface CataInterface {
 	/**
 	 * Only the ring of runes around the golem, without the rows toward a target.
 	 */
-	default void guardianStompFangsRing(LivingEntity user) { guardianStompFangsRing(user, user.position(), user.getYRot()); }
+	default void guardianStompFangsRing(LivingEntity user) {
+		guardianStompFangsRing(user, user.position(), user.getYRot());
+	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	void guardianStompFangsRing(LivingEntity caster, Vec3 center, float yawDeg);
 
@@ -341,6 +340,7 @@ public interface CataInterface {
 	default void guardianStompFangsRow(LivingEntity user, LivingEntity target, float angleOffset) {
 		guardianStompFangsRow(user, user.position(), user.getYRot(), target, angleOffset);
 	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	void guardianStompFangsRow(LivingEntity caster, Vec3 center, float yawDeg, LivingEntity target, float angleOffset);
 
@@ -350,7 +350,10 @@ public interface CataInterface {
 
 	void guardianGravityPunch(LivingEntity user, LivingEntity target);
 
-	default void guardianSlamLanding(LivingEntity user) { guardianSlamLanding(user, user.position()); }
+	default void guardianSlamLanding(LivingEntity user) {
+		guardianSlamLanding(user, user.position());
+	}
+
 	/** caster 定伤害来源与攻击力；center 定坐标。 */
 	void guardianSlamLanding(LivingEntity caster, Vec3 center);
 
@@ -361,7 +364,10 @@ public interface CataInterface {
 	void scyllaStormParticles(LivingEntity user);
 
 	/** 一字闪电起手：傀儡脚下的青色冲击环（本体 attackState 18 tick25/53）+ 闪电爆裂粒子。 */
-	default void scyllaLightningSelfRing(LivingEntity user) { scyllaLightningSelfRing(user, user.position(), user.getYRot()); }
+	default void scyllaLightningSelfRing(LivingEntity user) {
+		scyllaLightningSelfRing(user, user.position(), user.getYRot());
+	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	void scyllaLightningSelfRing(LivingEntity caster, Vec3 center, float yawDeg);
 
@@ -389,7 +395,10 @@ public interface CataInterface {
 	void scyllaSummonGather(LivingEntity user, int tick);
 
 	/** 召唤幻影水蛇咆哮（本体 attackState 26 tick 30）：本体脚下蓝色冲击环。 */
-	default void scyllaSummonRing(LivingEntity user) { scyllaSummonRing(user, user.position(), user.getYRot()); }
+	default void scyllaSummonRing(LivingEntity user) {
+		scyllaSummonRing(user, user.position(), user.getYRot());
+	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	void scyllaSummonRing(LivingEntity caster, Vec3 center, float yawDeg);
 
@@ -416,16 +425,23 @@ public interface CataInterface {
 
 	void ignisEarthquakeFX(LivingEntity user, float shakeRadius);
 
-	default void ignisAreaPunch(LivingEntity user, float radius) { ignisAreaPunch(user, user.position(), user.getYRot(), radius); }
+	default void ignisAreaPunch(LivingEntity user, float radius) {
+		ignisAreaPunch(user, user.position(), user.getYRot(), radius);
+	}
+
 	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
 	void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius);
 
 	/**
 	 * 同 {@link #ignisAreaPunch}，但可指定扇形弧度（度）。360 即整圆。数值照本体 AreaAttack。
 	 */
-	default void ignisAreaPunch(LivingEntity user, float radius, float arcDegrees) { ignisAreaPunch(user, user.position(), user.getYRot(), radius, arcDegrees); }
+	default void ignisAreaPunch(LivingEntity user, float radius, float arcDegrees) {
+		ignisAreaPunch(user, user.position(), user.getYRot(), radius, arcDegrees);
+	}
+
 	/** caster 定伤害来源与攻击力；center/yawDeg 定坐标与朝向。 */
 	void ignisAreaPunch(LivingEntity caster, Vec3 center, float yawDeg, float radius, float arcDegrees);
+
 	/**
 	 * 焰魔反击（本体 STRIKE）：向前方扇形释放冲击波——扇形 AreaAttack
 	 * (半径 5.25 / 120° / 1.25×攻击 + 0.1×最大生命) + 逐圈外扩的扇形震地波
@@ -520,6 +536,7 @@ public interface CataInterface {
 	default List<Entity> spawnSandstormGroup(LivingEntity user, int count, int life, float baseRadius, float speed) {
 		return spawnSandstormGroup(user, user.position(), user.getYRot(), count, life, baseRadius, speed);
 	}
+
 	/** caster 定伤害归属；center/yawDeg 定坐标与朝向。 */
 	default List<Entity> spawnSandstormGroup(LivingEntity caster, Vec3 center, float yawDeg, int count, int life, float baseRadius, float speed) {
 		return spawnSandstormGroup(caster, caster, center, yawDeg, count, life, baseRadius, speed);

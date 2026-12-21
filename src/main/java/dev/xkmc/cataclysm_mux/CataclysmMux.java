@@ -18,7 +18,7 @@ public class CataclysmMux {
 
 	private static CataInterface INS;
 
-	static CataInterface get() {
+	synchronized static CataInterface get() {
 		if (INS != null) return INS;
 		INS = new CataInterfaceImpl_0316();
 		try {
