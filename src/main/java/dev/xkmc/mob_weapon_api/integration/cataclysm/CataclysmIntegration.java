@@ -2,6 +2,7 @@ package dev.xkmc.mob_weapon_api.integration.cataclysm;
 
 import com.github.L_Ender.cataclysm.init.ModItems;
 import com.tterrag.registrate.util.entry.ItemEntry;
+import dev.xkmc.mob_weapon_api.registry.UseTimeAnimationRegistry;
 import dev.xkmc.mob_weapon_api.registry.WeaponRegistry;
 import dev.xkmc.mob_weapon_api.registry.WeaponStatus;
 import dev.xkmc.mob_weapon_api.util.DummyProjectileWeapon;
@@ -17,6 +18,10 @@ public class CataclysmIntegration {
 	}
 
 	public static void init() {
+		// ---- 灾变弓的拉弓 UseTime 动画由 MobWeaponAPI 统一推进（所有使用它的生物都生效）
+		UseTimeAnimationRegistry.register(ModItems.CURSED_BOW.get(), CataclysmBowAnimation.CURSED_BOW);
+		UseTimeAnimationRegistry.register(ModItems.WRATH_OF_THE_DESERT.get(), CataclysmBowAnimation.WRATH_OF_THE_DESERT);
+
 		WeaponRegistry.BOW.register(ModItems.CURSED_BOW.getId(),
 				e -> WeaponStatus.RANGED.of(e.is(ModItems.CURSED_BOW.get())),
 				(golem, stack) -> new CursedBowBehavior(), 10

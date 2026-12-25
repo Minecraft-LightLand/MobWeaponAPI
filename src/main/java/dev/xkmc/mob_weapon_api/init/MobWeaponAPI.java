@@ -18,9 +18,14 @@ import dev.xkmc.mob_weapon_api.integration.l2weaponry.L2WeaponryIntegration;
 import dev.xkmc.mob_weapon_api.integration.tinker.TConstructIntegration;
 import dev.xkmc.mob_weapon_api.integration.twilightforest.TFIntegration;
 import dev.xkmc.mob_weapon_api.registry.WeaponRegistry;
+import dev.xkmc.mob_weapon_api.util.ClientUseTimeAnimation;
+import dev.xkmc.mob_weapon_api.util.UseTimeAnimationHandler;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -40,6 +45,8 @@ public class MobWeaponAPI {
         if (ModList.get().isLoaded(TConstruct.MOD_ID)) TConstructIntegration.register();
         if (ModList.get().isLoaded(Cataclysm.MODID)) CataclysmIntegration.register();
         if (ModList.get().isLoaded(TwilightForestMod.ID)) TFIntegration.register();
+		MinecraftForge.EVENT_BUS.addListener(UseTimeAnimationHandler::onLivingTick);
+		DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> ClientUseTimeAnimation::register);
 	}
 
 	@SubscribeEvent
