@@ -67,6 +67,18 @@ public class RaygunBehavior implements IHoldWeaponBehavior {
 		return 25;
 	}
 
+	/**
+	 * 射线枪没有近战伤害：返回 false 让 HOLD goal 不去 {@code doHurtTarget}。
+	 * <p>
+	 * 默认 true 时，目标进入近战距离后 {@code SmartHoldRangedAttackGoal.tick()} 会每 tick
+	 * {@code doMelee()} → {@code mob.swing()}，傀儡模型因此在「使用姿势」与「挥击姿势」之间
+	 * 反复切换，表现为<b>持枪那条胳膊整体抖动</b>。
+	 */
+	@Override
+	public boolean canMelee() {
+		return false;
+	}
+
 	@Override
 	public int holdTime(LivingEntity user, ItemStack stack) {
 		return 20;

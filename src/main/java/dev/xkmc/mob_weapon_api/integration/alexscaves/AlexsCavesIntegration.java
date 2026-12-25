@@ -1,6 +1,7 @@
 package dev.xkmc.mob_weapon_api.integration.alexscaves;
 
 import com.github.alexmodguy.alexscaves.server.item.ACItemRegistry;
+import dev.xkmc.mob_weapon_api.registry.UseTimeAnimationRegistry;
 import dev.xkmc.mob_weapon_api.registry.WeaponRegistry;
 import dev.xkmc.mob_weapon_api.registry.WeaponStatus;
 import net.minecraft.resources.ResourceLocation;
@@ -32,6 +33,11 @@ public class AlexsCavesIntegration {
 
 
 	public static void init() {
+		// ---- UseTime 动画（拉弓/蓄力进度）由 MobWeaponAPI 统一推进：任何生物使用都有正确动画
+		UseTimeAnimationRegistry.register(ACItemRegistry.DREADBOW.get(), ACUseTimeAnimation.DREADBOW);
+		UseTimeAnimationRegistry.register(ACItemRegistry.RAYGUN.get(), ACUseTimeAnimation.RAYGUN);
+		UseTimeAnimationRegistry.register(ACItemRegistry.GALENA_GAUNTLET.get(), ACUseTimeAnimation.GALENA_GAUNTLET);
+
 		// ---- 纯近战武器：命中特效走原生 Item#hurtEnemy
 		melee("primitive_club", ACItemRegistry.PRIMITIVE_CLUB.get());
 		melee("sharpened_candy_cane", ACItemRegistry.SHARPENED_CANDY_CANE.get());
