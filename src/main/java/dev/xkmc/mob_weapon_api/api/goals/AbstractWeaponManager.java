@@ -51,11 +51,18 @@ public class AbstractWeaponManager<T extends Mob & IWeaponHolder> {
 		if (!weapon.isEmpty()) {
 			var ans = getGoalForWeapon(weapon, hand);
 			if (ans != null) {
-				if (currentGoal != null) {
-					user.goalSelector.removeGoal(currentGoal.goal());
+				// 同一个 goal 不要 remove/add。Mob.serverAiStep 按 (getTickCount + entityId) 奇偶分：
+				// 奇数 tick 只 tickRunningGoals(false)（只跑已运行的 goal，不会 start 新 goal）。
+				// reassess 每 100 tick 都会跑一次；若每次都 removeGoal（→ stop() → setAggressive(false)）
+				// 再 addGoal，正好撞上奇数 tick 时新 goal 这一 tick 起不来 → isAggressive() 一帧为 false
+				// → HumanoidGolemModel 的 ArmPose 变 EMPTY（“一帧把手放下”）。
+				if (currentGoal != ans.holder()) {
+					if (currentGoal != null) {
+						user.goalSelector.removeGoal(currentGoal.goal());
+					}
+					currentGoal = ans.holder();
+					user.goalSelector.addGoal(2, currentGoal.goal());
 				}
-				currentGoal = ans.holder();
-				user.goalSelector.addGoal(2, currentGoal.goal());
 
 				// 只有远程武器"真的能打"时才移除近战 goal。
 				// 之前无条件移除，导致"远程 + 盾牌"组合里：弓没弹药 → 换手后主手是盾牌、
